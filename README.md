@@ -1,0 +1,37 @@
+# Cesta Ahorro en React
+
+Este proyecto corresponde a **CestaCompra**. Mantiene el nombre Cesta Ahorro en el móvil, la ilustración, la tipografía, los iconos y las secciones Mi lista, Precios y Tiendas. Parte de la revisión `14dc752` de [CestaAhorro](https://github.com/Aguillenpeche/CestaAhorro).
+
+## Ejecución local
+
+Si tienes la carpeta compilada `dist/`, basta con Node.js 24 y el siguiente comando.
+
+```sh
+npm run preview
+```
+
+Abre [Cesta Ahorro en local](http://127.0.0.1:4173/CestaCompra/). La aplicación necesita un servidor web para cargar los módulos, el lector y el servicio sin conexión. El servidor de prueba escucha solo en el equipo local.
+
+Para trabajar a partir del código fuente, instala las dependencias, compila y ejecuta las pruebas.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run preview
+```
+
+Después de editar el código, `npm run dev` recompila y sirve la nueva versión. Para ejecutar la prueba adicional de la interfaz, usa `npm run test:browser` con Chrome instalado o define `CHROMIUM_PATH` con la ruta al ejecutable de Chromium.
+
+## Datos anteriores
+
+- CestaCompra guarda la lista localmente por directorio. La aplicación original conserva su propia copia.
+- Si la cesta está vacía y el navegador permite leer la copia de CestaAhorro en el mismo dominio, aparece **Traer mis datos de Cesta Ahorro**. El botón copia los datos una sola vez cuando confirmas la operación. También admite las copias anteriores de Cesta Clara.
+- Para pasar los datos entre instalaciones separadas, abre **Ajustes y datos → Descargar una copia** en la original y **Restaurar una copia** en la nueva. La restauración pide confirmación y sustituye los datos de la instalación de destino.
+- **Añadir precios recibidos** combina precios y mantiene tu lista. Al compartir precios se incluyen las ubicaciones guardadas con ellos.
+- En **Instalación y uso sin conexión** pulsa **Preparar sin conexión** para descargar el lector. Las fotos se procesan en el dispositivo y se descartan al cerrar la ficha.
+
+## Código y publicación
+
+Los componentes JSX y el estado de React están en `src/`. La compilación con esbuild genera la interfaz y un trabajador independiente para el reconocimiento de texto. Los recursos de la pantalla de inicio y la caché están en `web/`. Las pruebas de cálculos, etiquetas, datos y uso sin red están en `tests/`.
+
+`npm run build` genera `dist/`, que se puede servir directamente por HTTPS en la ruta `/CestaCompra/`. `npm run pages` genera el mismo contenido en `docs/`. El flujo manual de GitHub Pages está en `.github/workflows/pages.yml`. Para utilizarlo, configura Pages con GitHub Actions y ejecuta **Publicar Cesta Ahorro en GitHub Pages**. El flujo comprueba la aplicación y publica únicamente el contenido compilado de `dist/`.

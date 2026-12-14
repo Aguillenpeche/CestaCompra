@@ -1,0 +1,31 @@
+{
+  "name": "cesta-compra",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Lista de la compra y comparador de precios de supermercado con lector de etiquetas en el dispositivo",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/prepare.mjs",
+    "pages": "node scripts/prepare.mjs --pages",
+    "pretest": "node scripts/prepare.mjs",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "lucide-static": "0.468.0",
+    "onnxruntime-web": "1.31.1",
+    "pdfmarkdown-ppocrv5-models": "1.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "onnxruntime-node": "1.31.1",
+    "playwright-core": "1.66.0",
+    "sharp": "0.35.6"
+  }
+}
