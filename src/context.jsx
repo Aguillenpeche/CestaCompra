@@ -53,11 +53,14 @@ export function BasketProvider({ children }) {
   useEffect(() => {
     function navigate() {
       close();
-      setTab(getTab());
-      setQuery('');
-      setFilter(nextShop.current);
+      const destination = getTab();
+      setTab(destination);
+      // Los resultados que están saliendo mantienen su búsqueda hasta desaparecer.
+      if (destination === 'precios') {
+        setQuery('');
+        setFilter(nextShop.current);
+      }
       nextShop.current = '';
-      window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', navigate);
     return () => {

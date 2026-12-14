@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { BasketProvider, useBasket } from './context.jsx';
 import { Circle, Icon, Button, Sheet, Notice } from './ui.jsx';
 import { ShoppingList, ListMenu } from './List.jsx';
+import { Pages } from './Pages.jsx';
 import { Product, Prices } from './Catalog.jsx';
 import { ProductEditor, ShopEditor, Shops } from './Shops.jsx';
 import { Offer } from './Offer.jsx';
@@ -69,7 +70,7 @@ function Header() {
             Cesta<span>Ahorro</span>
           </span>
         </a>
-        <nav aria-label="Secciones principales">
+        <nav aria-label="Secciones principales" style={{ '--selected': Object.keys(sections).indexOf(tab) }}>
           {Object.entries(sections).map(([id, { icon, text }]) => (
             <a key={id} href={'#' + id} data-tab={id} aria-current={tab === id ? 'page' : undefined}>
               <Icon name={icon} />
@@ -86,20 +87,12 @@ function Header() {
   );
 }
 function App() {
-  const { panel, saved, tab } = useBasket();
-  const Page = sections[tab].component;
+  const { panel } = useBasket();
   const Dialog = panel && dialogs[panel.view];
   return (
     <>
       <Header />
-      <main className="wrap" id="app" key={tab}>
-        {!saved && (
-          <Notice warn>
-            El navegador no ha podido leer o guardar los datos. Descarga una copia en Ajustes antes de cerrar.
-          </Notice>
-        )}
-        <Page />
-      </main>
+      <Pages sections={sections} />
       {Dialog && <Dialog key={panel.itemId || panel.view} {...panel} />}
     </>
   );

@@ -152,6 +152,9 @@ small {
   margin-inline: auto;
 }
 .site {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   background-color: var(--paper);
   border-bottom: 1px solid var(--line);
 }
@@ -266,6 +269,12 @@ nav a[aria-current] .icon {
   background: white;
 }
 main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+}
+.page {
   padding-top: 32px;
   padding-bottom: max(48px, env(safe-area-inset-bottom));
 }
@@ -1198,7 +1207,7 @@ pre {
     gap: 0;
     padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: #fffffff7;
+    background: #fff;
     box-shadow: 0 -4px 16px #042c1a06;
     z-index: 4;
   }
@@ -1220,16 +1229,18 @@ pre {
     background: none;
     font-weight: 800;
   }
-  nav a[aria-current]::before {
+  nav::after {
     content: '';
+    pointer-events: none;
     position: absolute;
-    top: -7px;
-    width: 46px;
+    top: -1px;
+    left: 0;
+    width: calc(100% / 3);
     height: 3px;
-    background: var(--green);
-    border-radius: 0 0 5px 5px;
+    background: linear-gradient(var(--green), var(--green)) center top / 46px 3px no-repeat;
+    transform: translate3d(calc(var(--selected) * 100%), 0, 0);
   }
-  main {
+  .page {
     padding-block: 18px calc(96px + env(safe-area-inset-bottom));
   }
   .banner {
@@ -1687,12 +1698,55 @@ label.ean input {
   place-items: center;
   background: #fff;
 }
+/* El contenido se desplaza entre las dos barras. El alto de la página
+   anterior no debe añadir recorrido a la lista que se acaba de abrir. */
+.page-out {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+main[data-direction] {
+  --travel: 100%;
+  min-height: calc(100vh - var(--header-height, var(--top-height, 82px)));
+  min-height: calc(100dvh - var(--header-height, var(--top-height, 82px)));
+}
+main[data-direction="back"] {
+  --travel: -100%;
+}
 @media (prefers-reduced-motion: no-preference) {
-  main, dialog[open] {
-    animation: aparecer 180ms ease-out;
+  :root {
+    --page-time: 420ms;
+    --page-ease: cubic-bezier(.24,.72,.24,1);
+  }
+  main[data-direction] .page-current {
+    animation: page-in var(--page-time) var(--page-ease) both;
+  }
+  main[data-direction] .page-out {
+    animation: page-out var(--page-time) var(--page-ease) both;
+  }
+  nav::after {
+    transition: transform var(--page-time) var(--page-ease);
+  }
+  nav a {
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+  @keyframes page-in {
+    from { transform: translate3d(var(--travel), 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes page-out {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(-1 * var(--travel)), 0, 0); opacity: .65; }
+  }
+  dialog[open] {
+    animation: aparecer 250ms var(--page-ease);
   }
   @keyframes aparecer {
-    from { opacity: .35; transform: translateY(3px); }
+    from { opacity: .35; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-out { display: none; }
 }

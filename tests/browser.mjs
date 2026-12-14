@@ -10,6 +10,7 @@ try {
   const context = await browser.newContext({
     ...devices['iPhone 15'],
     locale: 'es-ES',
+    reducedMotion: 'no-preference',
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
@@ -25,6 +26,42 @@ try {
   await page.locator('.banner').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+  // Los dos desplazamientos deben coincidir y la antigua pantalla queda inerte.
+  await page.evaluate(() => {
+    window.movements = [];
+    document.addEventListener('animationstart', (event) => {
+      if (event.animationName !== 'page-in') return;
+      const previous = document.querySelector('.page-out');
+      const current = document.querySelector('.page-current');
+      window.movements.push({
+        from: previous?.dataset.page,
+        to: current?.dataset.page,
+        inert: previous?.inert,
+        motion: document.querySelector('main').dataset.direction,
+        gap: Math.round(current.getBoundingClientRect().left - previous.getBoundingClientRect().left),
+      });
+    });
+  });
+  const switchTab = async (name) => {
+    await page.locator('[data-tab="' + name + '"]').tap();
+    await page.locator('main:not([data-direction]) .page-current[data-page="' + name + '"]').waitFor();
+    assert.equal(await page.locator('.page').count(), 1);
+  };
+  await switchTab('precios');
+  await switchTab('tiendas');
+  await switchTab('lista');
+  const width = page.viewportSize().width;
+  assert.deepEqual(await page.evaluate(() => window.movements), [
+    { from: 'lista', to: 'precios', inert: true, motion: 'next', gap: width },
+    { from: 'precios', to: 'tiendas', inert: true, motion: 'next', gap: width },
+    { from: 'tiendas', to: 'lista', inert: true, motion: 'back', gap: -width },
+  ]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await switchTab('precios');
+  await switchTab('lista');
+  assert.equal(await page.evaluate(() => window.movements.length), 3);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  console.log('Transiciones de ida, vuelta y movimiento reducido correctas.');
   await tap('Añadir a mano');
   for (const [name, value] of Object.entries({
     name: 'Leche desnatada',
