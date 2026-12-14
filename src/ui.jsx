@@ -1,3 +1,4 @@
+import { revealSheet, toggleDetails } from './motion.js';
 import { useLayoutEffect, useRef } from 'react';
 import { useBasket } from './context.jsx';
 
@@ -11,7 +12,7 @@ export function Icon({ name, size = 21 }) {
 export function Button({ icon, children, className = 'button light', type = 'button', ...props }) {
   return (
     <button type={type} className={className} {...props}>
-      {icon && <Icon name={icon} />}
+      {icon && <Icon key={icon} name={icon} />}
       {children}
     </button>
   );
@@ -39,42 +40,20 @@ export function Blank({ title, message, icon = 'shopping-basket', children }) {
     </div>
   );
 }
-export function Sheet({ title, children, bodyClass = '', focusOnOpen = true }) {
+export function Sheet({ title, children, bodyClass = '', focusOnOpen = true, id = 'modal', dismiss }) {
   const { close } = useBasket();
-  const dialog = useRef(null);
-  useLayoutEffect(() => {
-    const node = dialog.current;
-    node.showModal();
-    return () => node.close();
-  }, []);
-  useLayoutEffect(() => {
-    const node = dialog.current;
-    node.scrollTop = 0;
-    if (focusOnOpen) node.querySelector('.sheethead button')?.focus({ preventScroll: true });
-  }, [title, focusOnOpen]);
-  function backdrop(event) {
-    if (event.target !== dialog.current) return;
-    const rect = dialog.current.getBoundingClientRect();
-    const { clientX: x, clientY: y } = event;
-    if (x < rect.left || y < rect.top || x > rect.right || y > rect.bottom) close();
-  }
+  const body = useRef(null);
+  useLayoutEffect(() => revealSheet(body.current, focusOnOpen), [title, focusOnOpen]);
   return (
-    <dialog
-      id="modal"
-      aria-labelledby="modal-title"
-      ref={dialog}
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-      onClick={backdrop}
-    >
+    <>
       <header className="sheethead">
-        <h2 id="modal-title">{title}</h2>
-        <Circle label="Cerrar" icon="x" onClick={close} />
+        <h2 id={id + '-title'}>{title}</h2>
+        <Circle label="Cerrar" icon="x" onClick={dismiss || close} />
       </header>
-      <div className={'sheetbody ' + bodyClass}>{children}</div>
-    </dialog>
+      <div ref={body} className={'sheetbody ' + bodyClass}>
+        {children}
+      </div>
+    </>
   );
 }
 export function Actions() {
@@ -88,5 +67,18 @@ export function Actions() {
         Añadir a mano
       </Button>
     </div>
+  );
+}
+
+export function Disclosure({ label, children, ...props }) {
+  function toggle(event) {
+    event.preventDefault();
+    toggleDetails(event.currentTarget.parentElement);
+  }
+  return (
+    <details {...props}>
+      <summary onClick={toggle}>{label}</summary>
+      {children}
+    </details>
   );
 }

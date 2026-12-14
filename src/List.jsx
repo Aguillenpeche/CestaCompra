@@ -94,7 +94,9 @@ function Plan({ plan }) {
       <div className="summary">
         <div className="sleft">
           <span className="total-label">{plan.missing ? 'Subtotal' : 'Total estimado'}</span>
-          <b className="total">{money(plan.total)}</b>
+          <b className="total" key={plan.total}>
+            {money(plan.total)}
+          </b>
         </div>
         {saving > 0 ? (
           <span className="saving">

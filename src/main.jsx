@@ -3,6 +3,7 @@ import { BasketProvider, useBasket } from './context.jsx';
 import { Circle, Icon, Button, Sheet, Notice } from './ui.jsx';
 import { ShoppingList, ListMenu } from './List.jsx';
 import { Pages } from './Pages.jsx';
+import { Modal } from './Modal.jsx';
 import { Product, Prices } from './Catalog.jsx';
 import { ProductEditor, ShopEditor, Shops } from './Shops.jsx';
 import { Offer } from './Offer.jsx';
@@ -87,13 +88,11 @@ function Header() {
   );
 }
 function App() {
-  const { panel } = useBasket();
-  const Dialog = panel && dialogs[panel.view];
   return (
     <>
       <Header />
       <Pages sections={sections} />
-      {Dialog && <Dialog key={panel.itemId || panel.view} {...panel} />}
+      <Modal dialogs={dialogs} />
     </>
   );
 }

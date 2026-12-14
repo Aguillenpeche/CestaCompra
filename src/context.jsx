@@ -3,7 +3,7 @@ import { storageKey, loadBasket, validate } from './storage.js';
 import { toggleList } from './basket.js';
 import { shoppingText } from './domain.js';
 
-const Basket = createContext(null);
+export const Basket = createContext(null);
 export const useBasket = () => useContext(Basket);
 const key = storageKey(location.href);
 function getTab() {
@@ -14,7 +14,7 @@ function getTab() {
 export function BasketProvider({ children }) {
   const [{ data, saved }, setBasket] = useState(() => loadBasket(key));
   const [panel, setPanel] = useState(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null);
   const [tab, setTab] = useState(getTab);
   const [filter, setFilter] = useState('');
   const [query, setQuery] = useState('');
@@ -24,8 +24,12 @@ export function BasketProvider({ children }) {
   const show = useCallback((view, props = {}) => setPanel({ view, ...props }), []);
   const notify = useCallback((text) => {
     clearTimeout(timer.current);
-    setToast(text);
-    timer.current = setTimeout(() => setToast(''), 3100);
+    setToast({ text, visible: true });
+    timer.current = setTimeout(() => {
+      // Mantener el texto hasta que el aviso haya acabado de desvanecerse.
+      setToast({ text, visible: false });
+      timer.current = setTimeout(() => setToast(null), 200);
+    }, 3100);
   }, []);
   const resetFilters = useCallback(() => {
     setQuery('');
@@ -135,8 +139,8 @@ export function BasketProvider({ children }) {
       }}
     >
       {children}
-      <div id="toast" role="status" aria-live="polite" className={toast ? 'visible' : ''}>
-        {toast}
+      <div id="toast" role="status" aria-live="polite" className={toast?.visible ? 'visible' : ''}>
+        {toast?.text}
       </div>
     </Basket.Provider>
   );

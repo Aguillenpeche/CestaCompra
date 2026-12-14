@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import { useBasket } from './context.jsx';
 import { lookup, titleOf } from './basket.js';
 import { barcodes, picture, scan, stopReading } from './scanner.js';
@@ -17,7 +17,7 @@ export function Preview({ photo }) {
   return <div id="preview" ref={ref} />;
 }
 export function Scanner({ itemId }) {
-  const { data, show, notify, update } = useBasket();
+  const { data, show, notify, update, panel } = useBasket();
   const current = lookup(data, itemId);
   const camera = useRef(null),
     gallery = useRef(null),
@@ -27,13 +27,13 @@ export function Scanner({ itemId }) {
   const [photo, setPhoto] = useState(null);
   const [progress, setProgress] = useState({ text: 'Abriendo la imagen…', value: 0 });
   const [error, setError] = useState('');
-  useEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    if (!panel) return;
+    return () => {
       active.current++;
       stopReading();
-    },
-    [],
-  );
+    };
+  }, [panel]);
   const manual = () => show('offer', { itemId });
   function resolveCode(code) {
     if (!code) {

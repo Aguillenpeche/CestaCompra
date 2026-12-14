@@ -57,7 +57,7 @@ export function ShareList({ text }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      if (!field.current) return;
+      if (!field.current?.closest('dialog:not([inert])')) return;
       close();
       notify('Lista copiada');
     } catch {
@@ -101,7 +101,7 @@ export function Settings() {
     const field = e.target;
     try {
       const other = await readBackup(file);
-      if (!field.isConnected) return;
+      if (!field.isConnected || field.closest('[inert]')) return;
       if (combine) {
         const { added, created } = update((d) => mergeData(d, other));
         close();
@@ -126,7 +126,7 @@ export function Settings() {
         );
       }
     } catch {
-      if (field.isConnected)
+      if (field.isConnected && !field.closest('[inert]'))
         show('warning', {
           heading: combine ? 'No se pueden añadir' : 'No se puede restaurar',
           text: 'Selecciona un archivo JSON de Cesta Ahorro o Cesta Clara de hasta 7 MB. Tus datos no han cambiado.',

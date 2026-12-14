@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { titleOf } from './basket.js';
 import { clean, fold } from './domain.js';
-import { Button, Notice } from './ui.jsx';
+import { toggleDetails } from './motion.js';
+import { Button, Notice, Disclosure } from './ui.jsx';
 
 export function Review({ read, item }) {
   if (!read) return null;
@@ -39,7 +40,7 @@ export function NameTools({ brand, name, feedback, choices, choose, crop }) {
   function select(text) {
     if (!text || text.length > 90) return;
     choose(text);
-    alternatives.current.open = false;
+    toggleDetails(alternatives.current, false);
   }
   function toggle() {
     const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -67,8 +68,7 @@ export function NameTools({ brand, name, feedback, choices, choose, crop }) {
           </Button>
         )}
       </div>
-      <details id="name-choices" ref={alternatives} hidden={!names.length}>
-        <summary>Otras lecturas</summary>
+      <Disclosure label="Otras lecturas" id="name-choices" ref={alternatives} hidden={!names.length}>
         <div className="choices">
           {names.map((n) => (
             <Button key={n} className="button choice" onClick={() => select(n)}>
@@ -76,7 +76,7 @@ export function NameTools({ brand, name, feedback, choices, choose, crop }) {
             </Button>
           ))}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

@@ -26,10 +26,14 @@ try {
   await page.locator('.banner').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
-  // Los dos desplazamientos deben coincidir y la antigua pantalla queda inerte.
+  // La página saliente queda inerte y ambas se funden sin desplazamiento lateral.
   await page.evaluate(() => {
     window.movements = [];
+    window.panelMotion = [];
     document.addEventListener('animationstart', (event) => {
+      if (/^(sheet|shade)-/.test(event.animationName)) {
+        window.panelMotion.push([event.animationName, getComputedStyle(event.target).animationDuration]);
+      }
       if (event.animationName !== 'page-in') return;
       const previous = document.querySelector('.page-out');
       const current = document.querySelector('.page-current');
@@ -37,7 +41,8 @@ try {
         from: previous?.dataset.page,
         to: current?.dataset.page,
         inert: previous?.inert,
-        motion: document.querySelector('main').dataset.direction,
+        duration: getComputedStyle(current).animationDuration,
+        outgoing: getComputedStyle(previous).animationDuration,
         gap: Math.round(current.getBoundingClientRect().left - previous.getBoundingClientRect().left),
       });
     });
@@ -50,18 +55,48 @@ try {
   await switchTab('precios');
   await switchTab('tiendas');
   await switchTab('lista');
-  const width = page.viewportSize().width;
+  const fade = { inert: true, gap: 0, duration: '0.235s', outgoing: '0.095s' };
   assert.deepEqual(await page.evaluate(() => window.movements), [
-    { from: 'lista', to: 'precios', inert: true, motion: 'next', gap: width },
-    { from: 'precios', to: 'tiendas', inert: true, motion: 'next', gap: width },
-    { from: 'tiendas', to: 'lista', inert: true, motion: 'back', gap: -width },
+    { from: 'lista', to: 'precios', ...fade },
+    { from: 'precios', to: 'tiendas', ...fade },
+    { from: 'tiendas', to: 'lista', ...fade },
   ]);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await switchTab('precios');
   await switchTab('lista');
   assert.equal(await page.evaluate(() => window.movements.length), 3);
+  const closed = () => page.locator('dialog').waitFor({ state: 'detached' });
+  const chromeColor = () => page.locator('meta[name=theme-color]').getAttribute('content');
+  await tap('Ajustes y datos');
+  await tap('Cerrar');
+  await closed();
+  assert.deepEqual(await page.evaluate(() => window.panelMotion), []);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  console.log('Transiciones de ida, vuelta y movimiento reducido correctas.');
+  console.log('Transiciones de pestañas y movimiento reducido correctos.');
+
+  await tap('Escanear etiqueta');
+  const dialog = page.locator('#modal');
+  await dialog.waitFor();
+  await page.waitForFunction(
+    () => getComputedStyle(document.documentElement).backgroundColor === 'rgb(116, 131, 124)',
+  );
+  assert.deepEqual(await dialog.boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
+  assert.equal(await chromeColor(), '#74837c');
+  assert.equal(await page.evaluate(() => document.elementFromPoint(2, 1).id), 'modal');
+  await tap('Anotar a mano');
+  await page.locator('#offer').waitFor();
+  assert.equal(await chromeColor(), '#74837c');
+  await page.touchscreen.tap(3, 5);
+  await closed();
+  assert.equal(await chromeColor(), '#fcfcf9');
+  assert.deepEqual(await page.evaluate(() => window.panelMotion.sort()), [
+    ['shade-in', '0.245s'],
+    ['shade-out', '0.185s'],
+    ['sheet-in', '0.33s'],
+    ['sheet-out', '0.185s'],
+  ]);
+  console.log('La capa llega a los cuatro bordes y se conserva entre fichas.');
+
   await tap('Añadir a mano');
   for (const [name, value] of Object.entries({
     name: 'Leche desnatada',
@@ -82,8 +117,21 @@ try {
   assert.equal((await state()).items[0].qty, 2);
   await page.locator('[data-tab="precios"]').tap();
   await page.locator('#query').fill('léche');
-  await page.locator('#shop-filter').selectOption({ label: 'Lidl' });
+  await page.locator('#shop-filter').tap();
+  await page.getByRole('option', { name: 'Lidl' }).tap();
+  await closed();
+  assert.equal(await page.locator('#shop-filter').getAttribute('value'), 'Lidl');
   assert.equal(await page.locator('#results .line').count(), 1);
+  await tap('Añadir a mano');
+  await field('name').fill('Borrador');
+  await page.locator('#choose').tap();
+  await page.locator('#choose-menu [role="listbox"]').press('Escape');
+  await page.locator('#choose-menu').waitFor({ state: 'detached' });
+  assert.equal(await chromeColor(), '#74837c');
+  assert.equal(await field('name').inputValue(), 'Borrador');
+  await tap('Cerrar');
+  await closed();
+  assert.equal(await chromeColor(), '#fcfcf9');
   await page.locator('[data-tab="lista"]').tap();
   await tap('Instalar en el móvil');
   await page.locator('#prepare').tap();
@@ -132,6 +180,29 @@ try {
   await page.getByRole('checkbox').tap();
   assert.equal((await state()).items[0].bought, true);
   assert.equal(await page.evaluate((k) => localStorage.getItem(k), oldKey), source);
+  // Un bloqueo de desplazamiento aplicado a dos contenedores hace que
+  // la cabecera sticky desaparezca justo al abrir un producto al final de la lista.
+  await page.evaluate((key) => {
+    const data = JSON.parse(localStorage.getItem(key));
+    data.items = Array.from({ length: 24 }, (_, i) => ({
+      ...data.items[0],
+      bought: false,
+      id: crypto.randomUUID(),
+      name: 'Producto ' + i,
+      prices: [],
+    }));
+    localStorage.setItem(key, JSON.stringify(data));
+  }, key);
+  await page.reload();
+  await page.locator('.line').nth(15).tap();
+  await dialog.waitFor();
+  const offset = await page.evaluate(() => window.scrollY);
+  assert.ok(offset > 0);
+  assert.equal((await page.locator('.site').boundingBox()).y, 0);
+  await page.keyboard.press('Escape');
+  await closed();
+  assert.equal(await page.evaluate(() => window.scrollY), offset);
+  console.log('La cabecera y la posición se conservan al consultar una lista larga.');
   assert.deepEqual(errors, []);
   console.log('Importación y aislamiento de la aplicación anterior correctos.');
 } finally {

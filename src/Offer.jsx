@@ -1,10 +1,11 @@
+import { Picker } from './Picker.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useBasket } from './context.jsx';
 import { cents, clean, distance, fold, money, productKey, today } from './domain.js';
 import { lookup, saveOffer, titleOf, unitText } from './basket.js';
 import { initialRegion } from './recorte.js';
 import { needsReview } from './scanner.js';
-import { Button, Icon, Sheet } from './ui.jsx';
+import { Button, Icon, Sheet, Disclosure } from './ui.jsx';
 import { Preview } from './Scan.jsx';
 import { Crop } from './Crop.jsx';
 import { Review, NameTools } from './Review.jsx';
@@ -165,14 +166,16 @@ export function Offer({ itemId, priceId, read, photo }) {
         {!item && data.items.length > 0 && (
           <label>
             Producto guardado
-            <select id="choose" value={picked} onChange={(e) => setPicked(e.target.value)}>
-              <option value="">Nuevo o detectado en la etiqueta</option>
-              {data.items.map((it) => (
-                <option key={it.id} value={it.id}>
-                  {titleOf(it)}
-                </option>
-              ))}
-            </select>
+            <Picker
+              id="choose"
+              title="Producto guardado"
+              value={picked}
+              onSelect={setPicked}
+              options={[
+                { value: '', text: 'Nuevo o detectado en la etiqueta' },
+                ...data.items.map((it) => ({ value: it.id, text: titleOf(it) })),
+              ]}
+            />
           </label>
         )}
         <label>
@@ -302,10 +305,9 @@ export function Offer({ itemId, priceId, read, photo }) {
         </label>
         {pending && <p className="fieldhint">Si aún no sabes el precio, deja ese campo en blanco.</p>}
         {read?.text && (
-          <details>
-            <summary>Texto leído</summary>
+          <Disclosure label="Texto leído">
             <pre>{read.text}</pre>
-          </details>
+          </Disclosure>
         )}
         {!price && (
           <label className="inline">

@@ -10,8 +10,10 @@ test('En iPhone la cabecera es opaca y respeta el espacio de la barra de estado'
   const html = readFileSync(new URL('index.html', base), 'utf8');
   const css = readFileSync(new URL('style.css', base), 'utf8');
   const meta = html.match(/<meta\b[^>]*name="apple-mobile-web-app-status-bar-style"[^>]*>/gi) || [];
-  assert.equal(meta.length, 1);
-  assert.match(meta[0], /content="default"/);
+  // Dejar que WebKit tome el color de la página también con la ventana abierta.
+  assert.equal(meta.length, 0);
+  assert.match(html, /name="theme-color" content="#fcfcf9"/);
+  assert.match(css, /:root:has\(dialog\[open\]\)[^{]*\{[^}]*background-color: var\(--shaded-paper\)/);
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /minimum-scale=1, maximum-scale=1, user-scalable=no/);
   assert.match(html, /src="\.\/gestos\.js"[\s\S]*src="\.\/app\.js"/);

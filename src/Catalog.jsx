@@ -1,7 +1,8 @@
+import { Picker } from './Picker.jsx';
 import { useBasket } from './context.jsx';
 import { fold, recent, money, ageText, stale, displayDate, daysAgo, byUnit } from './domain.js';
 import { lookup, titleOf, unitText } from './basket.js';
-import { Blank, Actions, Circle, Icon, Button, Sheet, Notice } from './ui.jsx';
+import { Blank, Actions, Circle, Icon, Button, Sheet, Disclosure, Notice } from './ui.jsx';
 import { Food } from './Food.jsx';
 
 export function Prices() {
@@ -33,17 +34,16 @@ export function Prices() {
             placeholder="Buscar producto"
           />
         </label>
-        <select
+        <Picker
           id="shop-filter"
-          aria-label="Filtrar por supermercado"
+          title="Filtrar por supermercado"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="">Todas las tiendas</option>
-          {data.shops.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
+          onSelect={setFilter}
+          options={[
+            { value: '', text: 'Todas las tiendas' },
+            ...data.shops.map((s) => ({ value: s, text: s })),
+          ]}
+        />
       </div>
       <section id="results">
         {!items.length ? (
@@ -159,7 +159,7 @@ export function Product({ itemId }) {
         {item.onList && (
           <div className="stepper">
             <Circle icon="minus" label="Una unidad menos" disabled={item.qty <= 1} onClick={() => step(-1)} />
-            <b>{item.qty}</b>
+            <b key={item.qty}>{item.qty}</b>
             <Circle icon="plus" label="Una unidad más" disabled={item.qty >= 999} onClick={() => step(1)} />
           </div>
         )}
@@ -197,12 +197,11 @@ export function Product({ itemId }) {
         </>
       )}
       {previous.length > 0 && (
-        <details>
-          <summary>Precios anteriores ({previous.length})</summary>
+        <Disclosure label={'Precios anteriores (' + previous.length + ')'}>
           {previous.map((p) => (
             <PriceRow key={p.id} p={p} item={item} />
           ))}
-        </details>
+        </Disclosure>
       )}
       <div className="actions block">
         <Button className="button primary" icon="camera" onClick={() => show('scan', { itemId })}>

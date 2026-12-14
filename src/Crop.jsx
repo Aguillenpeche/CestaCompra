@@ -2,6 +2,7 @@ import { useRef, useLayoutEffect, useState } from 'react';
 import { clamp, fragment, moveRegion } from './recorte.js';
 import { scan, stopReading } from './scanner.js';
 import { Button, Sheet } from './ui.jsx';
+import { useBasket } from './context.jsx';
 
 const handles = {
   move: 'Mover el recuadro con las flechas',
@@ -12,20 +13,24 @@ const handles = {
 };
 
 export function Crop({ photo, area, setArea, finish }) {
+  const { panel } = useBasket();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const drag = useRef(null),
     stage = useRef(null),
     active = useRef(false);
   useLayoutEffect(() => {
+    if (!panel) return;
     active.current = true;
-    stage.current.prepend(photo);
-    stage.current.querySelector('button').focus({ preventScroll: true });
     return () => {
       active.current = false;
-      photo.remove();
       stopReading();
     };
+  }, [panel]);
+  useLayoutEffect(() => {
+    stage.current.prepend(photo);
+    stage.current.querySelector('button').focus({ preventScroll: true });
+    return () => photo.remove();
   }, [photo]);
   function start(e) {
     if (!e.isPrimary || busy || e.button !== 0) return;

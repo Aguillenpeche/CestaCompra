@@ -13,6 +13,8 @@
   --sub: #5b7068;
   --line: #e0e7e2;
   --paper: #fcfcf9;
+  /* Tono del papel bajo la máscara verde, también para la barra del sistema. */
+  --shaded-paper: #74837c;
   --mint: #e0f6e8;
   --r: 20px;
   --pad: clamp(20px, 4.6vw, 74px);
@@ -38,7 +40,13 @@ p {
   margin: 0;
 }
 body {
+  background-color: var(--paper);
   min-width: 300px;
+}
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--paper);
 }
 button,
 input,
@@ -65,13 +73,6 @@ a,
 summary,
 select {
   cursor: pointer;
-}
-button,
-a {
-  transition:
-    background 0.16s,
-    box-shadow 0.16s,
-    transform 0.15s;
 }
 button {
   font-weight: 730;
@@ -619,7 +620,7 @@ p.privacy {
   gap: 16px;
   margin-bottom: 22px;
 }
-.filters select {
+.filters .picker {
   width: min(35%, 300px);
 }
 .search {
@@ -675,10 +676,41 @@ p.privacy {
   margin-bottom: 0;
 }
 /* Paneles de captura, edición y comparación. */
+/* El sistema puede tomar el color de la página para la franja del reloj.
+   El contenido conserva su propio papel para que se oscurezca una sola vez. */
+:root:has(dialog[open]),
 body:has(dialog[open]) {
+  background-color: var(--shaded-paper);
+}
+/* Bloquear solo el contenedor que se desplaza para conservar la cabecera fija. */
+:root:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(16 41 31 / 57.6%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+dialog::backdrop {
+  background: transparent;
+}
+.sheet {
+  position: relative;
+  overflow: auto;
   width: min(calc(100% - 32px), 530px);
   max-width: 100%;
   border: 0;
@@ -690,10 +722,6 @@ dialog {
   max-height: 90vh;
   max-height: 90dvh;
   overscroll-behavior: contain;
-}
-dialog::backdrop {
-  background: #10291fcc;
-  opacity: 0.72;
 }
 .sheethead {
   padding: 15px 19px 15px 24px;
@@ -744,7 +772,7 @@ label {
 }
 input:not([type='checkbox'], [type='file']),
 textarea,
-select {
+.picker {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -774,16 +802,84 @@ input[type='date'] {
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
+input:not([type='checkbox']):focus, textarea:focus, .picker[aria-expanded='true'] {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgb(6 99 73 / 12%);
+}
 input[readonly] {
   color: #496756;
   background: #eef5f1;
 }
-select {
-  appearance: none;
-  padding-right: 37px;
-  background: white
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2314503c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E")
-    right 12px center/19px no-repeat;
+.picker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+.picker span, .picker-body [role='option'] span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.picker .icon {
+  color: var(--green);
+}
+.picker[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+dialog:has(.picker-body) {
+  padding-bottom: var(--keyboard, 0px);
+}
+dialog .sheet:has(.picker-body) {
+  display: flex;
+  flex-direction: column;
+  max-height: min(80dvh, calc(var(--visible, 100dvh) - var(--header-inset, 0px) - 16px));
+}
+dialog .sheet:has(.picker-body input) {
+  height: min(68svh, 576px);
+}
+.sheet .picker-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+  padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+}
+.picker-body [role='listbox'] {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.picker-body [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 50px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.picker-body [aria-selected='true'] {
+  color: var(--green);
+  font-weight: 750;
+  background-color: var(--mint);
+}
+.picker-body [role='option']:active {
+  background-color: #edf6f1;
+}
+.picker-body [role='listbox']:focus-visible [data-current='true'],
+.picker-body input:focus + [role='listbox'] [data-current='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--green);
+}
+/* Al elegir un producto se conserva el formulario y el fondo de la ficha. */
+body:has(#modal[open]) #choose-menu {
+  background: transparent;
+  animation: none;
+}
+body:has(#choose-menu[open]:not(.closing)) #modal .sheet {
+  opacity: 0;
 }
 textarea {
   resize: vertical;
@@ -1075,10 +1171,7 @@ pre {
   position: fixed;
   bottom: 28px;
   left: 50%;
-  transform: translate(-50%, 20px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
+  transform: translate(-50%, 7px);
   background: #123d32;
   color: #fff;
   padding: 13px 21px;
@@ -1329,7 +1422,7 @@ pre {
   .filters {
     gap: 9px;
   }
-  .filters select {
+  .filters .picker {
     padding-left: 10px;
   }
   .catalog .item {
@@ -1433,11 +1526,11 @@ pre {
   .section-title .link {
     gap: 4px;
   }
-  dialog {
+  .sheet {
     width: 100%;
-    margin: auto 0 0 0;
+    align-self: flex-end;
     max-height: 94vh;
-    max-height: 94dvh;
+    max-height: min(94dvh, calc(100dvh - var(--header-inset, env(safe-area-inset-top, 0px)) - 8px));
     border-radius: 23px 23px 0 0;
   }
   .sheethead {
@@ -1479,7 +1572,7 @@ pre {
     flex-direction: column;
     align-items: stretch;
   }
-  .filters select {
+  .filters .picker {
     width: 100%;
   }
   .item .line .text {
@@ -1554,7 +1647,9 @@ pre {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
@@ -1590,16 +1685,13 @@ pre {
       --header-height: calc(var(--header-inset) + var(--top-height) + 1px);
       scroll-padding-top: var(--header-height);
     }
-    body {
+    #root {
       padding-top: var(--header-height);
     }
     .site {
       position: fixed;
       inset: 0 0 auto;
       z-index: 4;
-    }
-    dialog {
-      max-height: min(94dvh, calc(100dvh - var(--header-inset) - 8px));
     }
   }
 }
@@ -1707,46 +1799,130 @@ label.ean input {
   pointer-events: none;
 }
 main[data-direction] {
-  --travel: 100%;
   min-height: calc(100vh - var(--header-height, var(--top-height, 82px)));
   min-height: calc(100dvh - var(--header-height, var(--top-height, 82px)));
 }
-main[data-direction="back"] {
-  --travel: -100%;
-}
+
 @media (prefers-reduced-motion: no-preference) {
   :root {
-    --page-time: 420ms;
-    --page-ease: cubic-bezier(.24,.72,.24,1);
+    --ease: cubic-bezier(0.22, 0.75, 0.22, 1);
+    --sheet-in: min(8vh, 52px);
+    --sheet-out: 30px;
+  }
+  @media (min-width: 601px) {
+    :root {
+      --sheet-in: 13px;
+      --sheet-out: 10px;
+    }
   }
   main[data-direction] .page-current {
-    animation: page-in var(--page-time) var(--page-ease) both;
+    animation: page-in 235ms var(--ease) 62ms both;
   }
   main[data-direction] .page-out {
-    animation: page-out var(--page-time) var(--page-ease) both;
-  }
-  nav::after {
-    transition: transform var(--page-time) var(--page-ease);
-  }
-  nav a {
-    transition: background-color 240ms ease, color 240ms ease;
+    animation: page-out 95ms ease-out both;
   }
   @keyframes page-in {
-    from { transform: translate3d(var(--travel), 0, 0); }
-    to { transform: translate3d(0, 0, 0); }
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes page-out {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(calc(-1 * var(--travel)), 0, 0); opacity: .65; }
+    to { opacity: 0; }
   }
+  nav::after {
+    transition: transform 345ms var(--ease);
+  }
+  /* El velo queda fijo al cambiar de panel y solo se aclara al salir. */
   dialog[open] {
-    animation: aparecer 250ms var(--page-ease);
+    animation: shade-in 245ms ease-out;
   }
-  @keyframes aparecer {
-    from { opacity: .35; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+  dialog[open] .sheet {
+    animation: sheet-in 330ms var(--ease);
+  }
+  dialog.closing {
+    animation: shade-out 185ms ease-in both;
+  }
+  dialog.closing .sheet {
+    animation: sheet-out 185ms cubic-bezier(0.38, 0, 0.7, 0.56) both;
+  }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(var(--sheet-in)); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet-out {
+    to { opacity: 0; transform: translateY(var(--sheet-out)); }
+  }
+  @keyframes shade-in {
+    from { background-color: rgb(16 41 31 / 0%); }
+  }
+  @keyframes shade-out {
+    to { background-color: rgb(16 41 31 / 0%); }
+  }
+  :root, body {
+    transition: background-color 185ms ease-in;
+  }
+  :root:has(dialog[open]:not(.closing)),
+  body:has(dialog[open]:not(.closing)) {
+    transition: background-color 245ms ease-out;
+  }
+  :root:has(dialog.closing):not(:has(dialog[open]:not(.closing))),
+  body:has(dialog.closing):not(:has(dialog[open]:not(.closing))) {
+    background-color: var(--paper);
+  }
+  button, a, summary, .tick span, input, textarea, select {
+    transition:
+      color 230ms ease,
+      border-color 230ms ease,
+      background-color 240ms ease,
+      box-shadow 230ms ease,
+      opacity 230ms ease,
+      transform 210ms var(--ease);
+  }
+  nav .icon, button .icon {
+    transition:
+      stroke-width 220ms ease,
+      color 230ms ease,
+      fill 220ms ease,
+      transform 250ms var(--ease);
+  }
+  nav a:active .icon, .round:active .icon, .tick:active span,
+  .inline:active input {
+    transform: scale(0.88);
+  }
+  .tick[aria-checked='false'] .icon {
+    transform: scale(0.55);
+  }
+  #modal .sheet {
+    transition: opacity 185ms var(--ease);
+  }
+  .picker .icon {
+    transition: transform 230ms var(--ease);
+  }
+  .picker-body [role='option'] {
+    transition: background-color 120ms ease, color 230ms ease;
+  }
+  summary:active, .picker:active {
+    transform: scale(0.985);
+  }
+  details {
+    overflow-anchor: none;
+  }
+  #toast {
+    transition: opacity 185ms ease-in, transform 185ms var(--ease);
+  }
+  #toast.visible {
+    transition: opacity 230ms var(--ease), transform 230ms var(--ease);
+  }
+  .stepper b, .total, .tradeoff, .shop-actions > :first-child,
+  .notice, .error:not(:empty), #name-feedback:not(:empty), #gps-state,
+  #cost-unit:not(:empty), #preview:not(:empty), #name-tools, #prepare, #install-app,
+  #results .blank, #results .item:nth-child(-n + 12), .stores article, .catalog .round .icon {
+    animation: control-in 230ms var(--ease);
+  }
+  @keyframes control-in {
+    from { opacity: 0; transform: translateY(7px); }
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-out { display: none; }
+  button:active { transform: none; }
 }

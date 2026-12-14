@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useBasket } from './context.jsx';
 import { Notice } from './ui.jsx';
+import { canAnimate } from './motion.js';
 
 // Solo hay dos páginas durante el desplazamiento. Cada una conserva su propia
 // clave y la que se retira deja de recibir pulsaciones y foco inmediatamente.
@@ -13,7 +14,7 @@ export function Pages({ sections }) {
 
   useLayoutEffect(() => {
     if (tab === current) return;
-    const instant = document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const instant = !canAnimate();
     const offset = Math.max(0, window.scrollY);
     setFrame(instant ? { current: tab } : { current: tab, previous: current, offset });
     window.scrollTo(0, 0);
@@ -22,7 +23,7 @@ export function Pages({ sections }) {
   useEffect(() => {
     if (!previous) return;
     // Si Safari cancela la animación al pasar a segundo plano, libera la página.
-    const timer = setTimeout(() => setFrame((active) => (active === frame ? { current } : active)), 650);
+    const timer = setTimeout(() => setFrame((active) => (active === frame ? { current } : active)), 400);
     return () => clearTimeout(timer);
   }, [frame, previous, current]);
 
