@@ -1783,13 +1783,6 @@ label.ean input {
   margin-top: 22px;
 }
 
-.opening {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #fff;
-}
 /* El contenido se desplaza entre las dos barras. El alto de la página
    anterior no debe añadir recorrido a la lista que se acaba de abrir. */
 .page-out {

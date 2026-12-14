@@ -112,6 +112,12 @@ test(
     assert.equal((await message('status')).app, true);
     assert.equal((await message('status')).ocr, false);
     assert.equal((await message('prepare')).ocr, true);
+    const startup = 'arranque-blanco-1179x2556.png';
+    const cache = [...storage.values()].find((c) => c.has(root + 'index.html'));
+    assert.equal([...cache.keys()].filter((k) => k.includes('arranque-blanco-')).length, 0);
+    await send('fetch', { request: new Request(root + startup) });
+    assert.ok(cache.has(root + startup));
+    assert.equal(send('fetch', { request: new Request(root + 'arranque-blanco-10x10.png') }), undefined);
     const initial = requests;
     online = false;
     for (const resource of [
@@ -120,6 +126,7 @@ test(
       'lector-worker.js',
       'gestos.js',
       'style.css',
+      startup,
       'lector/rec.onnx',
       'lector/det.ort',
       'lector/zxing/zxing_reader.wasm',

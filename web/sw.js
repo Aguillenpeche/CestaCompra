@@ -5,6 +5,8 @@ const version = '__SHELL_HASH__';
 const shell = prefix + 'app-' + version;
 const reader = prefix + 'lector-__READER_HASH__';
 const addr = (file) => new URL(file, root).href;
+// Solo se guardan las imágenes de arranque solicitadas por este dispositivo.
+const startupFiles = new Set('__STARTUP_FILES__'.split(' ').map(addr));
 const mainFiles = [
   'index.html',
   'app.js',
@@ -38,7 +40,7 @@ async function fetchFile(url, cache) {
   // El navegador necesita una respuesta directa para arrancar sin conexión.
   const source = new URL(url === addr('index.html') ? root : url);
   // Distinguir las versiones en la red, manteniendo las rutas locales sin cambios.
-  if (mainFiles.includes(url)) source.searchParams.set('v', version);
+  if (mainFiles.includes(url) || startupFiles.has(url)) source.searchParams.set('v', version);
   const res = await fetch(source.href, { cache: 'reload' });
   if (
     !res.ok ||
@@ -78,7 +80,8 @@ self.addEventListener('fetch', (event) => {
   if (url.search && request.mode !== 'navigate') return;
   const page = url.origin + url.pathname;
   const key = page === root ? addr('index.html') : page;
-  const name = mainFiles.includes(key) ? shell : ocrFiles.includes(key) ? reader : null;
+  const name =
+    mainFiles.includes(key) || startupFiles.has(key) ? shell : ocrFiles.includes(key) ? reader : null;
   if (!name) return;
   event.respondWith(
     (async () => {

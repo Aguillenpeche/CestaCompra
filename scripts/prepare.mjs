@@ -1,8 +1,68 @@
 import { cpSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { build } from 'esbuild';
+import sharp from 'sharp';
 const out = process.argv[2] === '--pages' ? 'docs' : 'dist';
 rmSync(out, { recursive: true, force: true });
 cpSync('web', out, { recursive: true });
+
+// El iPhone elige un PNG estático antes de cargar la página. Generar los dos
+// sentidos en la compilación, en puntos CSS y a la escala de cada pantalla.
+// [ancho, alto, escala]
+const screens = [
+  [440, 956, 3],
+  [430, 932, 3],
+  [402, 874, 3],
+  [393, 852, 3],
+  [428, 926, 3],
+  [390, 844, 3],
+  [375, 812, 3],
+  [414, 896, 3],
+  [414, 896, 2],
+  [375, 667, 2],
+  [414, 736, 3],
+  [320, 568, 2],
+  [320, 693, 3],
+  [320, 694, 3],
+  [375, 667, 3],
+  [375, 812, 2],
+  [420, 912, 3],
+  [820, 1180, 2],
+  [834, 1194, 2],
+  [1024, 1366, 2],
+  [810, 1080, 2],
+  [744, 1133, 2],
+  [768, 1024, 2],
+];
+const logo = readFileSync('src/logotipo.svg', 'utf8').trim();
+const startupLinks = [];
+const startupFiles = [];
+for (const [width, height, scale] of screens) {
+  const size = Math.min(width * 0.7, 392);
+  const logoHeight = (size * 180) / 320;
+  for (const orientation of ['portrait', 'landscape']) {
+    const [w, h] = orientation === 'portrait' ? [width, height] : [height, width];
+    const file = 'arranque-blanco-' + w * scale + 'x' + h * scale + '.png';
+    const media = `screen and (device-width:${width}px) and (device-height:${height}px) and (-webkit-device-pixel-ratio:${scale}) and (orientation:${orientation})`;
+    const mark = logo.replace(
+      '<svg ',
+      `<svg x="${(w - size) / 2}" y="${(h - logoHeight) / 2}" width="${size}" height="${logoHeight}" `,
+    );
+    const screen = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="white"/>${mark}</svg>`;
+    await sharp(Buffer.from(screen))
+      .removeAlpha()
+      .png()
+      .toFile(out + '/' + file);
+    startupFiles.push(file);
+    startupLinks.push(`<link rel="apple-touch-startup-image" media="${media}" href="./${file}" />`);
+  }
+}
+writeFileSync(
+  out + '/index.html',
+  readFileSync('web/index.html', 'utf8')
+    .replace('<!-- arranque-ios -->', startupLinks.join('\n    '))
+    .replace('<!-- marca -->', logo),
+);
+
 // React y los módulos de la aplicación van en un único fichero.
 // Los modelos y el motor de reconocimiento se descargan solo cuando se necesitan.
 await build({
@@ -93,6 +153,7 @@ const ocrHash = signature(
 writeFileSync(
   out + '/sw.js',
   readFileSync(out + '/sw.js', 'utf8')
+    .replace('__STARTUP_FILES__', startupFiles.join(' '))
     .replace('__SHELL_HASH__', shellHash)
     .replace('__READER_HASH__', ocrHash),
 );
