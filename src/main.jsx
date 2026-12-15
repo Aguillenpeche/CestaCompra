@@ -11,7 +11,7 @@ import { Offer } from './Offer.jsx';
 import { Scanner } from './Scan.jsx';
 import { Installation } from './Installation.jsx';
 import { Help } from './Help.jsx';
-import { Settings, ShareList } from './Transfer.jsx';
+import { Settings, ShareList, Backups } from './Transfer.jsx';
 
 const sections = {
   lista: { text: 'Mi lista', icon: 'list-checks', component: ShoppingList },
@@ -26,6 +26,7 @@ const dialogs = {
   scan: Scanner,
   offer: Offer,
   settings: Settings,
+  backups: Backups,
   share: ShareList,
   installation: Installation,
   help: () => (

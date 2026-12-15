@@ -1,3 +1,4 @@
+import { Copias } from './Copias.jsx';
 import { version } from '../package.json';
 import { useEffect, useRef, useState } from 'react';
 import { count } from './basket.js';
@@ -78,10 +79,20 @@ export function ShareList({ text }) {
     </Sheet>
   );
 }
+export function Backups() {
+  const { copias, saved } = useBasket();
+  return (
+    <Sheet title="Copias de seguridad">
+      {saved ? (
+        <Copias servicio={copias} contenido="La copia del día se actualiza al cambiar la lista, precios, tiendas y ajustes. Incluye las ubicaciones guardadas." />
+      ) : <p role="alert">Hay cambios sin guardar. Libera espacio antes de hacer o restaurar copias.</p>}
+    </Sheet>
+  );
+}
+
 export function Settings() {
-  const { data, show, confirm, update, replace, close, notify, resetFilters } = useBasket();
-  const merge = useRef(null),
-    backup = useRef(null);
+  const { data, show, update, close, notify } = useBasket();
+  const merge = useRef(null);
   const [message, setMessage] = useState('');
   function gps(e) {
     const checked = e.target.checked;
@@ -95,41 +106,25 @@ export function Settings() {
       );
   }
   async function receive(e) {
-    const file = e.target.files[0],
-      combine = e.target.id === 'merge';
+    const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
     const field = e.target;
     try {
       const other = await readBackup(file);
       if (!field.isConnected || field.closest('[inert]')) return;
-      if (combine) {
-        const { added, created } = update((d) => mergeData(d, other));
-        close();
-        notify(
-          added
-            ? count(added, 'precio añadido', 'precios añadidos') +
-                (created ? ' · ' + count(created, 'producto nuevo', 'productos nuevos') : '')
-            : 'No había precios nuevos',
-        );
-      } else {
-        confirm(
-          'Restaurar copia',
-          'Se reemplazarán los datos de esta aplicación por los de la copia (' +
-            count(other.items.length, 'producto', 'productos') +
-            ').',
-          'Restaurar',
-          () => {
-            replace(other);
-            resetFilters();
-            notify('Copia restaurada');
-          },
-        );
-      }
+      const { added, created } = update((d) => mergeData(d, other));
+      close();
+      notify(
+        added
+          ? count(added, 'precio añadido', 'precios añadidos') +
+              (created ? ' · ' + count(created, 'producto nuevo', 'productos nuevos') : '')
+          : 'No había precios nuevos',
+      );
     } catch {
       if (field.isConnected && !field.closest('[inert]'))
         show('warning', {
-          heading: combine ? 'No se pueden añadir' : 'No se puede restaurar',
+          heading: 'No se pueden añadir',
           text: 'Selecciona un archivo JSON de Cesta Ahorro o Cesta Clara de hasta 7 MB. Tus datos no han cambiado.',
         });
     }
@@ -157,20 +152,13 @@ export function Settings() {
     download(file, name);
     setMessage('Archivo descargado. Envíalo por WhatsApp o correo.');
   }
-  function exportFile() {
-    download(
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      'cesta-ahorro-' + today() + '.json',
-    );
-  }
   return (
     <Sheet title="Ajustes y datos">
       <input id="merge" type="file" ref={merge} accept=".json,application/json" hidden onChange={receive} />
-      <input id="backup" type="file" ref={backup} accept=".json,application/json" hidden onChange={receive} />
-      <p className="lead">
-        Tus datos se guardan en este navegador. Exporta una copia para conservarlos si cambias de móvil o
-        borras los datos de navegación.
-      </p>
+      <Button icon="archive-restore" className="button light full" onClick={() => show('backups')}>
+        Copias de seguridad
+      </Button>
+      <p className="fieldhint">Copia diaria en este dispositivo. Puedes descargar un archivo o restaurar por fecha.</p>
       <h3 className="subtitle">Ubicación</h3>
       <label className="inline switch">
         <input id="gps-toggle" type="checkbox" checked={data.gps} onChange={gps} /> Guardar la ubicación con
@@ -196,17 +184,11 @@ export function Settings() {
         {message ||
           'Los precios recibidos se añaden a tus productos por código de barras o por nombre y formato. Se conserva tu lista.'}
       </p>
-      <h3 className="subtitle">Copia y aplicación</h3>
+      <h3 className="subtitle">Aplicación</h3>
       <div className="stack">
         <ImportPrevious />
         <Button icon="smartphone" onClick={() => show('installation')}>
           Instalación y uso sin conexión
-        </Button>
-        <Button icon="download" onClick={exportFile}>
-          Descargar una copia
-        </Button>
-        <Button icon="upload" onClick={() => backup.current.click()}>
-          Restaurar una copia
         </Button>
         <Button icon="circle-help" onClick={() => show('help')}>
           Cómo funciona

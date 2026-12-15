@@ -30,7 +30,7 @@ Cuando hay una versión nueva lista, al abrir la app o volver a ella puedes eleg
 
 - CestaCompra guarda la lista localmente por directorio. La aplicación original conserva su propia copia.
 - Si la cesta está vacía y el navegador permite leer la copia de CestaAhorro en el mismo dominio, aparece **Traer mis datos de Cesta Ahorro**. El botón copia los datos una sola vez cuando confirmas la operación. También admite las copias anteriores de Cesta Clara.
-- Para pasar los datos entre instalaciones separadas, abre **Ajustes y datos → Descargar una copia** en la original y **Restaurar una copia** en la nueva. La restauración pide confirmación y sustituye los datos de la instalación de destino.
+- Para pasar los datos entre instalaciones separadas, abre **Ajustes y datos → Descargar una copia** en la original y **Ajustes y datos → Copias de seguridad → Abrir archivo** en la nueva. La restauración pide confirmación y sustituye los datos de la instalación de destino.
 - **Añadir precios recibidos** combina precios y mantiene tu lista. Al compartir precios se incluyen las ubicaciones guardadas con ellos.
 - En **Instalación y uso sin conexión** pulsa **Preparar sin conexión** para descargar el lector. Las fotos se procesan en el dispositivo y se descartan al cerrar la ficha.
 
@@ -39,3 +39,9 @@ Cuando hay una versión nueva lista, al abrir la app o volver a ella puedes eleg
 Los componentes JSX y el estado de React están en `src/`. La compilación con esbuild genera la interfaz y un trabajador independiente para el reconocimiento de texto. Los recursos de la pantalla de inicio y la caché están en `web/`. Las pruebas de cálculos, etiquetas, datos y uso sin red están en `tests/`.
 
 `npm run build` genera `dist/`, que se puede servir directamente por HTTPS en la ruta `/CestaCompra/`. `npm run pages` genera el mismo contenido en `docs/`. La [aplicación publicada](https://aguillenpeche.github.io/CestaCompra/) se actualiza al cambiar el código, los recursos, la compilación o las dependencias en `main`. El flujo de GitHub Pages también admite ejecución manual. Comprueba la aplicación antes de publicar el contenido compilado de `dist/`.
+
+## Copias de seguridad
+
+En **Ajustes y datos → Copias de seguridad** puedes crear una copia o elegir una fecha para restaurarla. Mientras usas la app, la copia del día se actualiza al cambiar la lista, precios, tiendas y ajustes. El historial del dispositivo conserva 12 días de uso, 12 copias manuales, el cambio anterior y 3 copias previas a restaurar.
+
+Usa **Descargar copia** antes de borrar la app o cambiar de móvil y **Abrir archivo** para recuperarla. Guarda el archivo en un lugar privado porque incluye las ubicaciones de las tiendas si las has registrado. Los archivos de precios de otras personas se añaden desde **Añadir precios recibidos**.

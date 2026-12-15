@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { storageKey, loadBasket, validate } from './storage.js';
+import { copiasCesta } from './copiasCesta.js';
 import { toggleList } from './basket.js';
 import { shoppingText } from './domain.js';
 
@@ -35,15 +36,21 @@ export function BasketProvider({ children }) {
     setQuery('');
     setFilter('');
   }, []);
+  const [copias] = useState(() => copiasCesta(key, (datos) => {
+    setBasket({ data: datos, saved: true });
+    resetFilters();
+  }));
+  useEffect(() => copias.iniciar(), [copias]);
   const replace = useCallback((next) => {
     let saved = true;
     try {
       localStorage.setItem(key, JSON.stringify(next));
+      void copias.automatica();
     } catch {
       saved = false;
     }
     setBasket({ data: next, saved });
-  }, []);
+  }, [copias]);
   // Las operaciones se aplican sobre una copia. Si falla la validación se descarta entera.
   const update = useCallback(
     (change) => {
@@ -119,6 +126,7 @@ export function BasketProvider({ children }) {
       value={{
         data,
         saved,
+        copias,
         storageKey: key,
         replace,
         update,
