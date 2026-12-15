@@ -7,6 +7,30 @@ let browser;
 try {
   const executablePath = process.env.CHROMIUM_PATH;
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  // Comprobar el primer contenido en modo oscuro antes de recibir React y los estilos.
+  const launch = await browser.newPage({
+    ...devices['iPhone 15'],
+    viewport: { width: 393, height: 852 },
+    screen: { width: 393, height: 852 },
+    deviceScaleFactor: 3,
+    colorScheme: 'dark',
+    serviceWorkers: 'block',
+  });
+  await launch.route(/\/(app\.js|style\.css)$/, (route) => route.abort());
+  await launch.goto(url);
+  const startup = await launch.evaluate(() => ({
+    images: Array.from(document.querySelectorAll('link[rel="apple-touch-startup-image"]'))
+      .filter((link) => matchMedia(link.media).matches)
+      .map((link) => new URL(link.href).pathname),
+    backgrounds: [document.documentElement, document.body, document.getElementById('root')].map(
+      (node) => getComputedStyle(node).backgroundColor,
+    ),
+  }));
+  assert.deepEqual(startup.images, ['/CestaCompra/arranque-blanco-1179x2556.png']);
+  assert.deepEqual(startup.backgrounds, Array(3).fill('rgb(255, 255, 255)'));
+  assert.ok(await launch.locator('#root > svg').isVisible());
+  await launch.close();
+  console.log('El logotipo aparece sobre blanco en modo oscuro antes de cargar React y los estilos.');
   const context = await browser.newContext({
     ...devices['iPhone 15'],
     locale: 'es-ES',

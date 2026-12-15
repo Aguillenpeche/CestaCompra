@@ -1,23 +1,22 @@
 let installation = null;
 const sw = 'serviceWorker' in navigator && window.isSecureContext;
-// Preparar únicamente los dos PNG del dispositivo si WebKit ya ha instalado la app.
-// La interfaz y la instalación del trabajador no esperan a estas descargas.
+// Pedir los dos PNG también desde Safari antes de añadir la app a Inicio.
+// Al activarse el servicio quedan disponibles además sin conexión.
 function cacheStartup() {
-  if (!('standalone' in navigator) || !navigator.serviceWorker.controller) return;
+  if (!('standalone' in navigator)) return;
   const w = screen.width * devicePixelRatio;
   const h = screen.height * devicePixelRatio;
   for (const size of [`${w}x${h}`, `${h}x${w}`]) {
     const link = document.querySelector(
-      `link[rel="apple-touch-startup-image"][href="./arranque-blanco-${size}.png"]`,
+      `link[rel="apple-touch-startup-image"][href^="./arranque-blanco-${size}.png"]`,
     );
-    if (link) fetch(link.href, { credentials: 'omit' }).catch(() => {});
+    if (link) fetch(link.href).catch(() => {});
   }
 }
 async function connect() {
   const service = navigator.serviceWorker;
   let controlled = !!service.controller;
   service.addEventListener('controllerchange', cacheStartup);
-  if (controlled) cacheStartup();
   let pending = false;
   let active = false;
   const markActive = () => {
@@ -55,6 +54,7 @@ async function connect() {
   window.addEventListener('online', check);
   return service.ready;
 }
+cacheStartup();
 const canRun = sw ? connect().catch(() => null) : Promise.resolve(null);
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();

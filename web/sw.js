@@ -6,7 +6,9 @@ const shell = prefix + 'app-' + version;
 const reader = prefix + 'lector-__READER_HASH__';
 const addr = (file) => new URL(file, root).href;
 // Solo se guardan las imágenes de arranque solicitadas por este dispositivo.
-const startupFiles = new Set('__STARTUP_FILES__'.split(' ').map(addr));
+const startupFiles = new Map(
+  '__STARTUP_FILES__'.split(' ').map((file) => [addr(file.split('?')[0]), addr(file)]),
+);
 const mainFiles = [
   'index.html',
   'app.js',
@@ -38,10 +40,11 @@ const ocrFiles = [
 async function fetchFile(url, cache) {
   // En algunos alojamientos /index.html redirige al directorio de la aplicación.
   // El navegador necesita una respuesta directa para arrancar sin conexión.
-  const source = new URL(url === addr('index.html') ? root : url);
+  const startup = startupFiles.get(url);
+  const source = new URL(url === addr('index.html') ? root : startup || url);
   // Distinguir las versiones en la red, manteniendo las rutas locales sin cambios.
-  if (mainFiles.includes(url) || startupFiles.has(url)) source.searchParams.set('v', version);
-  const res = await fetch(source.href, { cache: 'reload' });
+  if (mainFiles.includes(url)) source.searchParams.set('v', version);
+  const res = await fetch(source.href, { cache: startup ? 'default' : 'reload' });
   if (
     !res.ok ||
     res.redirected ||
@@ -77,8 +80,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || request.headers.has('Range')) return;
   const url = new URL(request.url);
   // Solo las rutas exactas de la app. Sin fotos, datos personales ni peticiones ajenas.
-  if (url.search && request.mode !== 'navigate') return;
   const page = url.origin + url.pathname;
+  if (url.search && request.mode !== 'navigate' && startupFiles.get(page) !== url.href) return;
   const key = page === root ? addr('index.html') : page;
   const name =
     mainFiles.includes(key) || startupFiles.has(key) ? shell : ocrFiles.includes(key) ? reader : null;

@@ -52,8 +52,10 @@ for (const [width, height, scale] of screens) {
       .removeAlpha()
       .png()
       .toFile(out + '/' + file);
-    startupFiles.push(file);
-    startupLinks.push(`<link rel="apple-touch-startup-image" media="${media}" href="./${file}" />`);
+    // La URL que guarda iOS se renueva al cambiar el PNG, no al editar la lista.
+    const url = file + '?v=' + signature(out, [file]);
+    startupFiles.push(url);
+    startupLinks.push(`<link rel="apple-touch-startup-image" media="${media}" href="./${url}" />`);
   }
 }
 writeFileSync(

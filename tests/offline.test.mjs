@@ -12,7 +12,7 @@ test('En iPhone la cabecera es opaca y respeta el espacio de la barra de estado'
   const meta = html.match(/<meta\b[^>]*name="apple-mobile-web-app-status-bar-style"[^>]*>/gi) || [];
   // Dejar que WebKit tome el color de la página también con la ventana abierta.
   assert.equal(meta.length, 0);
-  assert.match(html, /name="theme-color" content="#fcfcf9"/);
+  assert.match(html, /name="theme-color" content="#ffffff"/);
   assert.match(css, /:root:has\(dialog\[open\]\)[^{]*\{[^}]*background-color: var\(--shaded-paper\)/);
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /minimum-scale=1, maximum-scale=1, user-scalable=no/);
@@ -113,10 +113,14 @@ test(
     assert.equal((await message('status')).ocr, false);
     assert.equal((await message('prepare')).ocr, true);
     const startup = 'arranque-blanco-1179x2556.png';
+    const startupUrl = readFileSync(new URL('index.html', base), 'utf8').match(
+      /arranque-blanco-1179x2556\.png\?v=[0-9a-f]{16}/,
+    )[0];
     const cache = [...storage.values()].find((c) => c.has(root + 'index.html'));
     assert.equal([...cache.keys()].filter((k) => k.includes('arranque-blanco-')).length, 0);
-    await send('fetch', { request: new Request(root + startup) });
+    await send('fetch', { request: new Request(root + startupUrl) });
     assert.ok(cache.has(root + startup));
+    assert.equal(send('fetch', { request: new Request(root + startupUrl + '&otro=1') }), undefined);
     assert.equal(send('fetch', { request: new Request(root + 'arranque-blanco-10x10.png') }), undefined);
     const initial = requests;
     online = false;
@@ -127,6 +131,7 @@ test(
       'gestos.js',
       'style.css',
       startup,
+      startupUrl,
       'lector/rec.onnx',
       'lector/det.ort',
       'lector/zxing/zxing_reader.wasm',

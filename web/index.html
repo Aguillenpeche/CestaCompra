@@ -2,11 +2,25 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#fcfcf9" />
+    <style>
+      :root { color-scheme: only light; background-color: #fff }
+      body { margin: 0; background-color: #fff }
+      html:has(#root > svg), body:has(#root > svg), #root:has(> svg) { background-color: #fff }
+      #root:has(> svg) {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0;
+      }
+      #root > svg { width: min(70vmin, 392px); height: auto; display: block }
+    </style>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Cesta Ahorro" />
@@ -16,23 +30,11 @@
     />
     <title>Cesta Ahorro · Mi lista</title>
     <link rel="icon" type="image/svg+xml" href="./marca.svg" />
-    <link rel="apple-touch-icon" href="./icon-180.png" />
-    <!-- arranque-ios -->
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
     <link rel="manifest" href="./app.webmanifest" />
+    <!-- arranque-ios -->
     <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="style" href="./style.css" />
-    <style>
-      body { margin: 0 }
-      #root:has(> svg) {
-        display: grid;
-        place-items: center;
-        min-height: 100vh;
-        min-height: 100dvh;
-        background: #fff;
-        padding: 0;
-      }
-      #root > svg { width: min(70vmin, 392px); height: auto; display: block }
-    </style>
     <script type="module" src="./gestos.js"></script>
     <script type="module" src="./app.js"></script>
   </head>

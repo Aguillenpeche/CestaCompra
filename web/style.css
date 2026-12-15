@@ -6,7 +6,7 @@
   font-display: swap;
 }
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --text: #172f28;
   --green: #066349;
   --dark: #074c3a;

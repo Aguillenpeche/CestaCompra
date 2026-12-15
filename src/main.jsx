@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BasketProvider, useBasket } from './context.jsx';
 import { Circle, Icon, Button, Sheet, Notice } from './ui.jsx';
@@ -88,6 +89,11 @@ function Header() {
   );
 }
 function App() {
+  useLayoutEffect(() => {
+    // Al sustituir el logotipo, la barra del sistema pasa al tono de la lista.
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    if (paper) document.querySelector('meta[name="theme-color"]').content = paper;
+  }, []);
   return (
     <>
       <Header />

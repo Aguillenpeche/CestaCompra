@@ -9,7 +9,9 @@ const links = [...html.matchAll(/<link rel="apple-touch-startup-image" media="([
 test('iOS recibe un PNG estático por pantalla, escala y orientación, sin ejecutar React', async () => {
   assert.equal(links.length, 46);
   const screens = new Set();
-  for (const [, media, file] of links) {
+  for (const [, media, url] of links) {
+    assert.match(url, /\.png\?v=[0-9a-f]{16}$/);
+    const [file] = url.split('?');
     const [, width, height, dpr, orientation] = media.match(
       /device-width:(\d+)px.*device-height:(\d+)px.*pixel-ratio:(\d+).*orientation:(portrait|landscape)/,
     );
@@ -49,6 +51,15 @@ test('iOS recibe un PNG estático por pantalla, escala y orientación, sin ejecu
   assert.ok(screens.has('arranque-blanco-2556x1179.png'));
 });
 
+test('El fondo blanco y el modo claro se fijan antes de pedir el primer recurso', () => {
+  const initial = html.slice(0, html.indexOf('<link'));
+  assert.match(initial, /name="color-scheme" content="only light"/);
+  assert.match(initial, /name="theme-color" content="#ffffff"/);
+  assert.match(initial, /:root\s*\{[^}]*color-scheme: only light;[^}]*background-color: #fff/);
+  assert.match(initial, /body\s*\{[^}]*background-color: #fff/);
+  assert.match(initial, /#root:has\(> svg\)\s*\{[^}]*background-color: #fff/);
+});
+
 test('El primer contenido está en el HTML y React puede sustituirlo sin una pantalla intermedia', () => {
   const logo = readFileSync('src/logotipo.svg', 'utf8').trim();
   assert.ok(html.includes(logo));
@@ -57,5 +68,6 @@ test('El primer contenido está en el HTML y React puede sustituirlo sin una pan
   assert.doesNotMatch(html, /class="opening"|iphone\.html/);
   const manifest = JSON.parse(readFileSync('dist/app.webmanifest', 'utf8'));
   assert.equal(manifest.background_color, '#ffffff');
+  assert.equal(manifest.theme_color, '#ffffff');
   assert.equal(manifest.start_url, './');
 });
