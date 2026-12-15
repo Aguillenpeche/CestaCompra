@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { useEffect, useRef, useState } from 'react';
 import { count } from './basket.js';
 import { mergeData, today } from './domain.js';
@@ -216,7 +217,7 @@ export function Settings() {
         de reconocimiento.
       </p>
       <p className="muted">
-        Cesta Ahorro · Versión 2.0 ·{' '}
+        Cesta Ahorro · Versión {version} ·{' '}
         <a target="_blank" rel="noopener" href="./licencias.txt">
           Licencias
         </a>
