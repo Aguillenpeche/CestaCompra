@@ -1,3 +1,4 @@
+import { vigilarActualizaciones } from './actualizaciones.js';
 let installation = null;
 const sw = 'serviceWorker' in navigator && window.isSecureContext;
 // Pedir los dos PNG también desde Safari antes de añadir la app a Inicio.
@@ -15,43 +16,9 @@ function cacheStartup() {
 }
 async function connect() {
   const service = navigator.serviceWorker;
-  let controlled = !!service.controller;
   service.addEventListener('controllerchange', cacheStartup);
-  let pending = false;
-  let active = false;
-  const markActive = () => {
-    active = true;
-  };
-  for (const type of ['pointerdown', 'keydown', 'input']) {
-    window.addEventListener(type, markActive, true);
-  }
-  // No interrumpir una foto, un formulario o una búsqueda al cambiar de versión.
-  function applyUpdate() {
-    if (!pending || active || document.hidden) return;
-    if (document.querySelector('dialog[open]') || document.querySelector('#query')?.value) return;
-    pending = false;
-    window.location.reload();
-  }
-  service.addEventListener('controllerchange', () => {
-    if (!service.controller) return;
-    pending = controlled; // La primera instalación no necesita recargar.
-    controlled = true;
-    applyUpdate();
-  });
   const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
-  // Una app de la pantalla de inicio puede reanudarse sin navegar.
-  const check = () => {
-    if (!document.hidden && navigator.onLine && !registration.installing) {
-      registration.update().catch(() => {});
-    }
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
-    active = false;
-    if (pending) applyUpdate();
-    else check();
-  });
-  window.addEventListener('online', check);
+  vigilarActualizaciones(registration, 'Cesta Ahorro');
   return service.ready;
 }
 cacheStartup();

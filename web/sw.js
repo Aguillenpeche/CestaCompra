@@ -64,17 +64,8 @@ self.addEventListener('install', (event) => {
     })(),
   );
 });
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys.filter((k) => k.startsWith(prefix) && k !== shell && k !== reader).map((k) => caches.delete(k)),
-      );
-      await self.clients.claim();
-    })(),
-  );
-});
+const versiones = gestionarVersiones(prefix, shell, mainFiles, reader);
+self.addEventListener('activate', (event) => event.waitUntil(versiones.activar()));
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('Range')) return;
@@ -89,7 +80,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       try {
-        const cache = await caches.open(name);
+        const actual = await versiones.elegida();
+        const cache = await caches.open(name === reader ? actual.lector : actual.nombre);
         return (await cache.match(key)) || (await fetchFile(key, cache));
       } catch {
         return fetch(request);
@@ -107,13 +99,15 @@ async function complete(name, files, download) {
   return true;
 }
 self.addEventListener('message', (e) => {
+  if (versiones.mensaje(e)) return;
   if (!e.ports[0] || !['status', 'prepare'].includes(e.data)) return;
   e.waitUntil(
     (async () => {
       try {
         const download = e.data === 'prepare';
-        const app = await complete(shell, mainFiles, download);
-        const ocr = await complete(reader, ocrFiles, download);
+        const actual = await versiones.elegida();
+        const app = await complete(actual.nombre, actual.archivos, download && actual.nombre === shell);
+        const ocr = await complete(actual.lector, ocrFiles, download && actual.lector === reader);
         e.ports[0].postMessage({ app, ocr });
       } catch {
         e.ports[0].postMessage({ error: true });
@@ -121,3 +115,72 @@ self.addEventListener('message', (e) => {
     })(),
   );
 });
+
+// El navegador puede activar un servicio nuevo en cuanto se cierran las ventanas.
+// La versión que se abre se elige aparte, también tras cerrar la app o reiniciar iOS.
+function gestionarVersiones(prefijo, nombre, archivos, lector = '') {
+  const publicada = { nombre, archivos, lector };
+  const registro = prefijo + 'seleccion';
+  const clave = self.registration.scope + '__version-local__';
+  let seleccion;
+
+  async function guardar(version) {
+    const cache = await caches.open(registro);
+    await cache.put(clave, new Response(JSON.stringify(version)));
+    seleccion = Promise.resolve(version);
+    return version;
+  }
+
+  async function leer() {
+    const cache = await caches.open(registro);
+    const guardada = await cache.match(clave);
+    if (guardada) {
+      const datos = await guardada.json().catch(() => null);
+      if (datos?.nombre?.startsWith(prefijo) && Array.isArray(datos.archivos) &&
+          (await caches.keys()).includes(datos.nombre)) return datos;
+    }
+    // Primer uso o almacenamiento eliminado por el dispositivo.
+    return guardar(publicada);
+  }
+
+  function elegida() {
+    if (!seleccion) seleccion = leer().catch((error) => {
+      seleccion = null;
+      throw error;
+    });
+    return seleccion;
+  }
+
+  async function activar() {
+    const anterior = await elegida();
+    const conservar = [registro, nombre, lector, anterior.nombre, anterior.lector];
+    const obsoletas = (await caches.keys()).filter((k) => k.startsWith(prefijo) && !conservar.includes(k));
+    await Promise.all(obsoletas.map((k) => caches.delete(k)));
+    await self.clients.claim();
+  }
+
+  async function completa(version) {
+    const cache = await caches.open(version.nombre);
+    const disponibles = new Set((await cache.keys()).map((r) => r.url));
+    return version.archivos.every((url) => disponibles.has(url));
+  }
+
+  async function responder(datos) {
+    const actual = await elegida();
+    if (datos.tipo === 'instalar-version') {
+      // Una confirmación pendiente no autoriza otra publicación posterior.
+      if (datos.version !== nombre || !(await completa(publicada))) return { ok: false };
+      await guardar(publicada);
+      return { ok: true };
+    }
+    if (actual.nombre !== nombre && await completa(publicada)) return { version: nombre };
+    return {};
+  }
+
+  function mensaje(e) {
+    if (!['consultar-version', 'instalar-version'].includes(e.data?.tipo) || !e.ports[0]) return false;
+    e.waitUntil(responder(e.data).catch(() => ({ ok: false })).then((datos) => e.ports[0].postMessage(datos)));
+    return true;
+  }
+  return { activar, elegida, completa, mensaje };
+}

@@ -55,7 +55,7 @@ test(
     storage.set(previous, new Map());
     storage.set(unrelated, new Map());
     const env = {
-      URL,
+      URL, Response,
       self: {
         registration: { scope: root },
         skipWaiting: async () => {

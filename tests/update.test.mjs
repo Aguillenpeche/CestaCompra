@@ -15,6 +15,7 @@ test('La PWA busca versiones al volver y respeta los cambios sin guardar', async
   });
   const document = Object.assign(new EventTarget(), {
     hidden: false,
+    getElementById: () => null,
     querySelector: (selector) => selector === '#query' ? { value: query } : modal,
   });
   for (const [key, value] of Object.entries({
@@ -28,6 +29,7 @@ test('La PWA busca versiones al volver y respeta los cambios sin guardar', async
     });
   }
   await import('../src/pwa.js');
+  assert.equal(checks, 1, 'buscar al abrir');
   const activate = () => {
     serviceWorker.controller = {};
     serviceWorker.dispatchEvent(new Event('controllerchange'));
@@ -41,9 +43,9 @@ test('La PWA busca versiones al volver y respeta los cambios sin guardar', async
   activate();
   assert.equal(reloads, 0, 'primer arranque');
   resume();
-  assert.equal(checks, 1);
-  window.dispatchEvent(new Event('online'));
   assert.equal(checks, 2);
+  window.dispatchEvent(new Event('online'));
+  assert.equal(checks, 3);
   window.dispatchEvent(new Event('pointerdown'));
   activate();
   assert.equal(reloads, 0, 'no interrumpir mientras se usa la app');
@@ -56,9 +58,9 @@ test('La PWA busca versiones al volver y respeta los cambios sin guardar', async
   assert.equal(reloads, 0, 'búsqueda en curso');
   query = '';
   resume();
-  assert.equal(reloads, 1, 'activar la actualización pendiente');
+  assert.equal(reloads, 0, 'la actualización necesita confirmación');
   resume();
-  assert.equal(reloads, 1, 'no recargar dos veces');
+  assert.equal(reloads, 0, 'no recargar al volver');
   activate();
-  assert.equal(reloads, 2, 'nueva versión y pantalla sin actividad');
+  assert.equal(reloads, 0, 'el cambio de servicio no puede recargar la app');
 });

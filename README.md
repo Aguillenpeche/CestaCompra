@@ -22,6 +22,10 @@ npm run preview
 
 Después de editar el código, `npm run dev` recompila y sirve la nueva versión. Para ejecutar la prueba adicional de la interfaz, usa `npm run test:browser` con Chrome instalado o define `CHROMIUM_PATH` con la ruta al ejecutable de Chromium.
 
+## Actualizaciones
+
+Cuando hay una versión nueva lista, al abrir la app o volver a ella puedes elegir **Actualizar ahora** o **Más tarde**. Si lo dejas para más tarde, seguirás usando la misma versión aunque cierres la app. Se te volverá a preguntar al abrirla. La primera instalación no muestra este aviso.
+
 ## Datos anteriores
 
 - CestaCompra guarda la lista localmente por directorio. La aplicación original conserva su propia copia.
