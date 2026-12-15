@@ -155,21 +155,18 @@ export function Settings() {
   return (
     <Sheet title="Ajustes y datos">
       <input id="merge" type="file" ref={merge} accept=".json,application/json" hidden onChange={receive} />
-      <Button icon="archive-restore" className="button light full" onClick={() => show('backups')}>
-        Copias de seguridad
-      </Button>
-      <p className="fieldhint">Copia diaria en este dispositivo. Puedes descargar un archivo o restaurar por fecha.</p>
+      <p className="lead">Tus productos, precios y tiendas se guardan solo en este móvil.</p>
       <h3 className="subtitle">Ubicación</h3>
       <label className="inline switch">
         <input id="gps-toggle" type="checkbox" checked={data.gps} onChange={gps} /> Guardar la ubicación con
         cada precio
       </label>
-      <p className="fieldhint">
+      <p className="nota-ajuste">
         Sirve para reconocer la tienda en la que estás. Si compartes precios o exportas una copia, el archivo
         incluirá las ubicaciones guardadas.
       </p>
-      <h3 className="subtitle">Compartir precios con otras personas</h3>
-      <p className="lead">
+      <h3 className="subtitle">Compartir precios</h3>
+      <p className="nota-ajuste arriba">
         Los precios caducan pronto. Si varias personas comparten lo que anotan, la comparación está al día.
       </p>
       <div className="stack">
@@ -180,10 +177,18 @@ export function Settings() {
           Añadir precios recibidos
         </Button>
       </div>
-      <p role="status" className="fieldhint">
+      <p role="status" className="nota-ajuste">
         {message ||
           'Los precios recibidos se añaden a tus productos por código de barras o por nombre y formato. Se conserva tu lista.'}
       </p>
+      <h3 className="subtitle">Copia de seguridad</h3>
+      <p className="nota-ajuste arriba">
+        Cada día se guarda una copia en este dispositivo. Puedes descargar un archivo o restaurar una copia por
+        fecha.
+      </p>
+      <Button icon="archive-restore" className="button light full" onClick={() => show('backups')}>
+        Copias de seguridad
+      </Button>
       <h3 className="subtitle">Aplicación</h3>
       <div className="stack">
         <ImportPrevious />
