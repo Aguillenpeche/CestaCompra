@@ -24,6 +24,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      PAQUETE: web-${{ github.run_id }}-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -39,5 +41,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          name: ${{ env.PAQUETE }}
+      # Pages puede tardar unos segundos en encontrar el paquete recién subido.
+      - name: Esperar a que el paquete esté disponible
+        run: sleep 20
       - uses: actions/deploy-pages@v5
         id: deploy
+        with:
+          artifact_name: ${{ env.PAQUETE }}
