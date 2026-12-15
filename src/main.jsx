@@ -1,3 +1,4 @@
+import './borde-ios.js';
 import { useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BasketProvider, useBasket } from './context.jsx';

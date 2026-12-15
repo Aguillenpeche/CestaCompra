@@ -96,6 +96,7 @@ function Surface({ id, close, children, closing, finish }) {
       className={closing ? 'closing' : undefined}
       inert={closing}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         event.stopPropagation();
         close();
@@ -107,6 +108,7 @@ function Surface({ id, close, children, closing, finish }) {
         if (closing && event.animationName === 'sheet-out') finish();
       }}
     >
+      <span className="color-estado-dialogo" aria-hidden="true" />
       <div className="sheet">{children}</div>
     </dialog>
   );

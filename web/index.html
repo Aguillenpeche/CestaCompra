@@ -37,8 +37,30 @@
     <link rel="preload" as="style" href="./style.css" />
     <script type="module" src="./gestos.js"></script>
     <script type="module" src="./app.js"></script>
+    <style>
+      /* Color estable en la app instalada, sin ocupar espacio en la cabecera. */
+      .color-estado-dialogo { display: none; }
+      @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
+        @media (display-mode: standalone) {
+          body > #color-estado { background-color: inherit; }
+          .color-estado-dialogo,
+          #color-estado {
+            display: block;
+            position: fixed;
+            inset: 0 0 auto;
+            height: 12px;
+            z-index: 22;
+            pointer-events: none;
+            background-color: var(--shaded-paper, #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+          }
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="color-estado" aria-hidden="true"></div>
     <div id="root">
       <!-- marca -->
       <noscript>Activa JavaScript para usar Cesta Ahorro.</noscript>
