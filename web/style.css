@@ -1796,6 +1796,34 @@ main[data-direction] {
   min-height: calc(100dvh - var(--header-height, var(--top-height, 82px)));
 }
 
+/* En la app instalada, la franja del reloj y el fondo cambian a la vez.
+   Solo se anima el panel. En una pestaña se conserva el fundido del fondo. */
+@media (display-mode: browser) and (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: shade-in 245ms ease-out;
+  }
+  dialog.closing {
+    animation: shade-out 185ms ease-in both;
+  }
+  @keyframes shade-in {
+    from { background-color: rgb(16 41 31 / 0%); }
+  }
+  @keyframes shade-out {
+    to { background-color: rgb(16 41 31 / 0%); }
+  }
+  :root, body {
+    transition: background-color 185ms ease-in;
+  }
+  :root:has(dialog[open]:not(.closing)),
+  body:has(dialog[open]:not(.closing)) {
+    transition: background-color 245ms ease-out;
+  }
+  :root:has(dialog.closing):not(:has(dialog[open]:not(.closing))),
+  body:has(dialog.closing):not(:has(dialog[open]:not(.closing))) {
+    background-color: var(--paper);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --ease: cubic-bezier(0.22, 0.75, 0.22, 1);
@@ -1824,15 +1852,8 @@ main[data-direction] {
   nav::after {
     transition: transform 345ms var(--ease);
   }
-  /* El velo queda fijo al cambiar de panel y solo se aclara al salir. */
-  dialog[open] {
-    animation: shade-in 245ms ease-out;
-  }
   dialog[open] .sheet {
     animation: sheet-in 330ms var(--ease);
-  }
-  dialog.closing {
-    animation: shade-out 185ms ease-in both;
   }
   dialog.closing .sheet {
     animation: sheet-out 185ms cubic-bezier(0.38, 0, 0.7, 0.56) both;
@@ -1843,23 +1864,6 @@ main[data-direction] {
   }
   @keyframes sheet-out {
     to { opacity: 0; transform: translateY(var(--sheet-out)); }
-  }
-  @keyframes shade-in {
-    from { background-color: rgb(16 41 31 / 0%); }
-  }
-  @keyframes shade-out {
-    to { background-color: rgb(16 41 31 / 0%); }
-  }
-  :root, body {
-    transition: background-color 185ms ease-in;
-  }
-  :root:has(dialog[open]:not(.closing)),
-  body:has(dialog[open]:not(.closing)) {
-    transition: background-color 245ms ease-out;
-  }
-  :root:has(dialog.closing):not(:has(dialog[open]:not(.closing))),
-  body:has(dialog.closing):not(:has(dialog[open]:not(.closing))) {
-    background-color: var(--paper);
   }
   button, a, summary, .tick span, input, textarea, select {
     transition:

@@ -31,6 +31,51 @@ try {
   assert.ok(await launch.locator('#root > svg').isVisible());
   await launch.close();
   console.log('El logotipo aparece sobre blanco en modo oscuro antes de cargar React y los estilos.');
+
+  const installed = await browser.newPage({
+    ...devices['iPad Pro 11'],
+    reducedMotion: 'no-preference',
+    serviceWorkers: 'block',
+  });
+  // Chromium abre una pestaña. Simular las consultas CSS de la app instalada en iPad.
+  await installed.route(/\/CestaCompra\/(style\.css)?$/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replaceAll('(display-mode: browser)', '(max-width: 0px)')
+      .replaceAll('(display-mode: standalone)', '(min-width: 1px)')
+      .replaceAll('(-webkit-touch-callout: none)', '(display: grid)');
+    await route.fulfill({ response, body });
+  });
+  await installed.goto(url);
+  await installed.locator('.banner').waitFor();
+  await installed.evaluate(() => {
+    window.framesAtStart = [];
+    document.addEventListener('animationstart', ({ animationName }) => {
+      if (!/^(sheet|shade)-/.test(animationName)) return;
+      const color = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+      window.framesAtStart.push([
+        animationName,
+        document.querySelector('meta[name=theme-color]').content,
+        ...['html', 'body', '#color-estado', '.color-estado-dialogo', 'dialog'].map(color),
+      ]);
+    });
+  });
+  await installed.getByRole('button', { name: 'Escanear etiqueta', exact: true }).first().tap();
+  await installed.waitForFunction(() => window.framesAtStart.length > 0);
+  await installed.getByRole('button', { name: 'Cerrar', exact: true }).tap();
+  await installed.locator('dialog').waitFor({ state: 'detached' });
+  const shaded = ['#74837c', ...Array(4).fill('rgb(116, 131, 124)'), 'rgba(16, 41, 31, 0.576)'];
+  assert.deepEqual(await installed.evaluate(() => window.framesAtStart), [
+    ['sheet-in', ...shaded],
+    ['sheet-out', ...shaded],
+  ]);
+  assert.equal(
+    await installed.locator('#color-estado').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(252, 252, 249)',
+  );
+  await installed.close();
+  console.log('La franja superior y el fondo cambian juntos al abrir y cerrar el escáner.');
+
   const context = await browser.newContext({
     ...devices['iPhone 15'],
     locale: 'es-ES',
