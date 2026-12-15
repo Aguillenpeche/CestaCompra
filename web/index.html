@@ -42,7 +42,6 @@
       .color-estado-dialogo { display: none; }
       @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
         @media (display-mode: standalone) {
-          body > #color-estado { background-color: inherit; }
           .color-estado-dialogo,
           #color-estado {
             display: block;
@@ -51,7 +50,7 @@
             height: 12px;
             z-index: 22;
             pointer-events: none;
-            background-color: var(--shaded-paper, #fff);
+            background-color: var(--paper, #fff);
             -webkit-background-clip: text;
             background-clip: text;
           }

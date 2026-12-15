@@ -43,7 +43,8 @@ try {
     const body = (await response.text())
       .replaceAll('(display-mode: browser)', '(max-width: 0px)')
       .replaceAll('(display-mode: standalone)', '(min-width: 1px)')
-      .replaceAll('(-webkit-touch-callout: none)', '(display: grid)');
+      .replaceAll('(-webkit-touch-callout: none)', '(display: grid)')
+      .replaceAll('env(safe-area-inset-top, 0px)', '24px');
     await route.fulfill({ response, body });
   });
   await installed.goto(url);
@@ -57,6 +58,7 @@ try {
         animationName,
         document.querySelector('meta[name=theme-color]').content,
         ...['html', 'body', '#color-estado', '.color-estado-dialogo', 'dialog'].map(color),
+        getComputedStyle(document.querySelector('dialog'), '::backdrop').top,
       ]);
     });
   });
@@ -64,17 +66,17 @@ try {
   await installed.waitForFunction(() => window.framesAtStart.length > 0);
   await installed.getByRole('button', { name: 'Cerrar', exact: true }).tap();
   await installed.locator('dialog').waitFor({ state: 'detached' });
-  const shaded = ['#74837c', ...Array(4).fill('rgb(116, 131, 124)'), 'rgba(16, 41, 31, 0.576)'];
+  const statusBar = ['#fcfcf9', ...Array(4).fill('rgb(252, 252, 249)'), 'rgba(0, 0, 0, 0)', '24px'];
   assert.deepEqual(await installed.evaluate(() => window.framesAtStart), [
-    ['sheet-in', ...shaded],
-    ['sheet-out', ...shaded],
+    ['sheet-in', ...statusBar],
+    ['sheet-out', ...statusBar],
   ]);
   assert.equal(
     await installed.locator('#color-estado').evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgb(252, 252, 249)',
   );
   await installed.close();
-  console.log('La franja superior y el fondo cambian juntos al abrir y cerrar el escáner.');
+  console.log('El escáner deja libre la franja del reloj y la batería al abrir y cerrar.');
 
   const context = await browser.newContext({
     ...devices['iPhone 15'],
@@ -101,7 +103,8 @@ try {
     window.panelMotion = [];
     document.addEventListener('animationstart', (event) => {
       if (/^(sheet|shade)-/.test(event.animationName)) {
-        window.panelMotion.push([event.animationName, getComputedStyle(event.target).animationDuration]);
+        const style = getComputedStyle(event.target, event.pseudoElement || null);
+        window.panelMotion.push([event.animationName, style.animationDuration]);
       }
       if (event.animationName !== 'page-in') return;
       const previous = document.querySelector('.page-out');
@@ -146,15 +149,13 @@ try {
   await tap('Escanear etiqueta');
   const dialog = page.locator('#modal');
   await dialog.waitFor();
-  await page.waitForFunction(
-    () => getComputedStyle(document.documentElement).backgroundColor === 'rgb(116, 131, 124)',
-  );
+  await page.waitForFunction(() => window.panelMotion.some(([name]) => name === 'shade-in'));
   assert.deepEqual(await dialog.boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
-  assert.equal(await chromeColor(), '#74837c');
+  assert.equal(await chromeColor(), '#fcfcf9');
   assert.equal(await page.evaluate(() => document.elementFromPoint(2, 1).id), 'modal');
   await tap('Anotar a mano');
   await page.locator('#offer').waitFor();
-  assert.equal(await chromeColor(), '#74837c');
+  assert.equal(await chromeColor(), '#fcfcf9');
   await page.touchscreen.tap(3, 5);
   await closed();
   assert.equal(await chromeColor(), '#fcfcf9');
@@ -164,7 +165,7 @@ try {
     ['sheet-in', '0.33s'],
     ['sheet-out', '0.185s'],
   ]);
-  console.log('La capa llega a los cuatro bordes y se conserva entre fichas.');
+  console.log('El diálogo cubre la página y conserva el color del sistema entre fichas.');
 
   await tap('Añadir a mano');
   for (const [name, value] of Object.entries({
@@ -196,7 +197,7 @@ try {
   await page.locator('#choose').tap();
   await page.locator('#choose-menu [role="listbox"]').press('Escape');
   await page.locator('#choose-menu').waitFor({ state: 'detached' });
-  assert.equal(await chromeColor(), '#74837c');
+  assert.equal(await chromeColor(), '#fcfcf9');
   assert.equal(await field('name').inputValue(), 'Borrador');
   await tap('Cerrar');
   await closed();

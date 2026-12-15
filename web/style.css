@@ -13,8 +13,6 @@
   --sub: #5b7068;
   --line: #e0e7e2;
   --paper: #fcfcf9;
-  /* Tono del papel bajo la máscara verde, también para la barra del sistema. */
-  --shaded-paper: #74837c;
   --mint: #e0f6e8;
   --r: 20px;
   --pad: clamp(20px, 4.6vw, 74px);
@@ -676,12 +674,6 @@ p.privacy {
   margin-bottom: 0;
 }
 /* Paneles de captura, edición y comparación. */
-/* El sistema puede tomar el color de la página para la franja del reloj.
-   El contenido conserva su propio papel para que se oscurezca una sola vez. */
-:root:has(dialog[open]),
-body:has(dialog[open]) {
-  background-color: var(--shaded-paper);
-}
 /* Bloquear solo el contenedor que se desplaza para conservar la cabecera fija. */
 :root:has(dialog[open]) {
   overflow: hidden;
@@ -696,7 +688,7 @@ dialog {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgb(16 41 31 / 57.6%);
+  background: transparent;
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -705,8 +697,10 @@ dialog[open] {
   justify-content: center;
   align-items: center;
 }
+/* La sombra empieza debajo del reloj y la batería, sin mover el panel. */
 dialog::backdrop {
-  background: transparent;
+  top: env(safe-area-inset-top, 0px);
+  background: rgb(16 41 31 / 57.6%);
 }
 .sheet {
   position: relative;
@@ -874,7 +868,7 @@ dialog .sheet:has(.picker-body input) {
   box-shadow: inset 0 0 0 1.5px var(--green);
 }
 /* Al elegir un producto se conserva el formulario y el fondo de la ficha. */
-body:has(#modal[open]) #choose-menu {
+body:has(#modal[open]) #choose-menu::backdrop {
   background: transparent;
   animation: none;
 }
@@ -1796,13 +1790,12 @@ main[data-direction] {
   min-height: calc(100dvh - var(--header-height, var(--top-height, 82px)));
 }
 
-/* En la app instalada, la franja del reloj y el fondo cambian a la vez.
-   Solo se anima el panel. En una pestaña se conserva el fundido del fondo. */
+/* En una pestaña se conserva el fundido de la sombra. */
 @media (display-mode: browser) and (prefers-reduced-motion: no-preference) {
-  dialog[open] {
+  dialog[open]::backdrop {
     animation: shade-in 245ms ease-out;
   }
-  dialog.closing {
+  dialog.closing::backdrop {
     animation: shade-out 185ms ease-in both;
   }
   @keyframes shade-in {
@@ -1810,17 +1803,6 @@ main[data-direction] {
   }
   @keyframes shade-out {
     to { background-color: rgb(16 41 31 / 0%); }
-  }
-  :root, body {
-    transition: background-color 185ms ease-in;
-  }
-  :root:has(dialog[open]:not(.closing)),
-  body:has(dialog[open]:not(.closing)) {
-    transition: background-color 245ms ease-out;
-  }
-  :root:has(dialog.closing):not(:has(dialog[open]:not(.closing))),
-  body:has(dialog.closing):not(:has(dialog[open]:not(.closing))) {
-    background-color: var(--paper);
   }
 }
 

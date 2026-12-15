@@ -52,13 +52,9 @@ function Surface({ id, close, children, closing, finish }) {
   useLayoutEffect(() => {
     const dialog = ref.current;
     const sheet = dialog.querySelector('.sheet');
-    const theme = document.querySelector('meta[name="theme-color"]');
-    const original = theme.content;
     const trigger = document.activeElement;
     dialog.showModal();
     dialog.querySelector('[role="listbox"]')?.focus({ preventScroll: true });
-    // iOS puede reservar la zona del reloj fuera de los límites del diálogo.
-    theme.content = getComputedStyle(document.documentElement).getPropertyValue('--shaded-paper').trim();
     const measure = () => {
       sheet.dataset.height = sheet.offsetHeight;
     };
@@ -81,10 +77,6 @@ function Surface({ id, close, children, closing, finish }) {
       viewport?.removeEventListener('scroll', fit);
       observer.disconnect();
       dialog.close();
-      if (!document.querySelector('dialog[open]')) {
-        theme.content =
-          getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || original;
-      }
       if (trigger instanceof HTMLButtonElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [id]);
