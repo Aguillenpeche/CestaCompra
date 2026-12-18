@@ -5,6 +5,7 @@ import { count } from './basket.js';
 import { mergeData, today } from './domain.js';
 import { otherBasket, loadBasket, readBackup, sharedPrices } from './storage.js';
 import { useBasket } from './context.jsx';
+import { FONDOS, fondoElegido, guardarFondo } from './fondo.js';
 import { Button, Icon, Sheet } from './ui.jsx';
 
 function download(data, name) {
@@ -94,6 +95,7 @@ export function Settings() {
   const { data, show, update, close, notify } = useBasket();
   const merge = useRef(null);
   const [message, setMessage] = useState('');
+  const [fondo, setFondo] = useState(fondoElegido);
   function gps(e) {
     const checked = e.target.checked;
     update((d) => {
@@ -156,6 +158,24 @@ export function Settings() {
     <Sheet title="Ajustes y datos">
       <input id="merge" type="file" ref={merge} accept=".json,application/json" hidden onChange={receive} />
       <p className="lead">Tus productos, precios y tiendas se guardan solo en este móvil.</p>
+      <h3 className="subtitle">Fondo de pantalla</h3>
+      <div className="fondos" role="group" aria-label="Fondo de pantalla">
+        {FONDOS.map(([v, n]) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={fondo === v}
+            title={v === 'auto' ? 'Claro u oscuro según el iPhone' : undefined}
+            onClick={() => {
+              guardarFondo(v);
+              setFondo(v);
+            }}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <p className="nota-ajuste">Con «Auto», la app se pone oscura cuando el iPhone está en modo oscuro.</p>
       <h3 className="subtitle">Ubicación</h3>
       <label className="inline switch">
         <input id="gps-toggle" type="checkbox" checked={data.gps} onChange={gps} /> Guardar la ubicación con

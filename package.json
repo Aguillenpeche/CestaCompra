@@ -1,7 +1,7 @@
 {
   "name": "cesta-compra",
   "type": "module",
-  "version": "2.1.4",
+  "version": "2.2.0",
   "private": true,
   "description": "Lista de la compra y comparador de precios de supermercado con lector de etiquetas en el dispositivo",
   "scripts": {

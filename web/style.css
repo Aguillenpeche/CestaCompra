@@ -2003,3 +2003,99 @@ main[data-direction] {
 .sheetbody .privacy {
   margin-top: 28px;
 }
+
+/* Fondo de pantalla (Ajustes) */
+.fondos {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  margin: 4px 0 8px;
+}
+.fondos button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+.fondos button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--green);
+  font-weight: 750;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+html[data-fondo='blanco'] {
+  --paper: #ffffff;
+}
+html[data-fondo='claro'] {
+  --paper: #f6f2e8;
+}
+
+/* ==== Fondo Noche (generado) ==== */
+html[data-fondo=noche]{--text:hsl(162 19% 88.5%);--green:hsl(163 49% 84.7%);--dark:hsl(164 46% 87.0%);--sub:hsl(157 6% 74.1%);--line:hsl(137 6% 16.9%);--paper:hsl(60 7% 12.0%);--mint:hsl(142 25% 15.3%)}
+html[data-fondo=noche] button:focus-visible,html[data-fondo=noche] a:focus-visible,html[data-fondo=noche] input:focus-visible,html[data-fondo=noche] select:focus-visible,html[data-fondo=noche] textarea:focus-visible,html[data-fondo=noche] summary:focus-visible{outline:3px solid hsl(165 60% 35.2%)}
+html[data-fondo=noche] .brand span span{color:hsl(161 39% 79.7%)}
+html[data-fondo=noche] nav a{color:hsl(148 4% 75.4%)}
+html[data-fondo=noche] nav a[aria-current],html[data-fondo=noche] .round.active{background:hsl(146 17% 15.5%);color:hsl(162 46% 84.5%)}
+html[data-fondo=noche] .round{color:hsl(160 13% 80.0%)}
+html[data-fondo=noche] .tools .round{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .outline{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .banner{background:hsl(148 23% 16.4%);color:hsl(162 32% 87.6%)}
+html[data-fondo=noche] .banner p{color:hsl(157 13% 79.7%)}
+html[data-fondo=noche] .button.primary{background:#178a65}
+html[data-fondo=noche] .button.light{background:hsl(0 0% 11.0%);border-color:hsl(148 8% 18.4%)}
+html[data-fondo=noche] .banner .light{border-color:hsl(151 14% 22.5%);background:hsl(0 0% 11.0% / 0.949)}
+html[data-fondo=noche] .danger{color:hsl(7 33% 72.8%) !important}
+html[data-fondo=noche] .caution{background:hsl(5 54% 49.3%)}
+html[data-fondo=noche] .pill{color:hsl(161 44% 84.0%);background:hsl(143 22% 15.6%)}
+html[data-fondo=noche] .card,html[data-fondo=noche] .summary,html[data-fondo=noche] .blank{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .market.green{background:hsl(134 22% 15.6%);color:hsl(160 48% 82.7%)}
+html[data-fondo=noche] .market.blue{background:hsl(214 45% 14.2%);color:hsl(219 32% 72.3%)}
+html[data-fondo=noche] .market.yellow{background:hsl(47 45% 17.4%);color:hsl(42 48% 80.4%)}
+html[data-fondo=noche] .market.purple{background:hsl(265 45% 13.6%);color:hsl(271 20% 70.1%)}
+html[data-fondo=noche] .market.pink{background:hsl(11 45% 14.5%);color:hsl(4 26% 74.1%)}
+html[data-fondo=noche] .market.gray{background:hsl(60 12% 13.9%)}
+html[data-fondo=noche] .item + .item{border-top:1px solid hsl(120 4% 14.6%)}
+html[data-fondo=noche] .tick span{border:1.7px solid hsl(153 6% 26.3%)}
+html[data-fondo=noche] .bought .tick span{background:hsl(161 64% 36.4%);border-color:hsl(161 64% 36.4%)}
+html[data-fondo=noche] .generic{background:hsl(80 10% 13.8%);color:hsl(113 9% 72.0%)}
+html[data-fondo=noche] .saving{color:hsl(156 12% 78.2%)}
+html[data-fondo=noche] .saving .icon,html[data-fondo=noche] .saving b{color:hsl(160 48% 82.4%)}
+html[data-fondo=noche] .blank > span{background:hsl(137 18% 14.9%)}
+html[data-fondo=noche] dialog::backdrop{background:hsl(156 39% 17.2% / 0.576)}
+html[data-fondo=noche] .sheet{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .sheethead{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .sheethead .round{background:hsl(135 8% 13.6%)}
+html[data-fondo=noche] .lead,html[data-fondo=noche] p#progress-text{color:hsl(153 8% 79.2%)}
+html[data-fondo=noche] input:not([type='checkbox'], [type='file']),html[data-fondo=noche] textarea,html[data-fondo=noche] .picker{border:1px solid hsl(143 7% 20.2%);background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] input[readonly]{color:hsl(146 9% 77.0%);background:hsl(146 12% 13.9%)}
+html[data-fondo=noche] .picker-body [role='option']:active{background-color:hsl(147 15% 13.9%)}
+html[data-fondo=noche] .error{color:hsl(3 35% 72.2%)}
+html[data-fondo=noche] .button.choice{background:hsl(147 15% 13.9%);color:hsl(160 35% 84.9%)}
+html[data-fondo=noche] .crop-frame{outline:2px solid hsl(0 0% 11.0%)}
+html[data-fondo=noche] .crop-frame button:not([data-handle='move'])::before{background:#178a65;border:3px solid hsl(0 0% 11.0%)}
+html[data-fondo=noche] .notice{color:hsl(155 22% 82.0%);background:hsl(138 17% 13.8%)}
+html[data-fondo=noche] .notice.warn{background:hsl(43 45% 15.1%);color:hsl(33 44% 80.0%)}
+html[data-fondo=noche] .stepper{background:hsl(132 10% 13.5%)}
+html[data-fondo=noche] #toast{background:hsl(165 49% 21.5%)}
+@media (hover: hover){html[data-fondo=noche] .round:hover,html[data-fondo=noche] nav a:hover,html[data-fondo=noche] .button.light:hover,html[data-fondo=noche] .choice:hover{background:hsl(138 14% 14.5%)}}
+@media (hover: hover){html[data-fondo=noche] .primary:hover{background:hsl(164 77% 22.1%)}}
+@media (hover: hover){html[data-fondo=noche] .line:hover,html[data-fondo=noche] .link:hover{color:hsl(161 55% 82.2%)}}
+@media (max-width: 760px){html[data-fondo=noche] nav{background:hsl(0 0% 11.0%)}}
+@media (max-width: 760px){html[data-fondo=noche] nav::after{background:linear-gradient(#178a65, #178a65) center top / 46px 3px no-repeat}}
+html[data-fondo=noche] .installrow .link{color:hsl(147 16% 78.7%)}
+html[data-fondo=noche] .chip{background:hsl(0 0% 11.0%)}
+html[data-fondo=noche] .chip.on{background:#178a65}
+html[data-fondo=noche] small.old{color:hsl(25 40% 75.3%)}
+html[data-fondo=noche] .historial{--hist-fondo:var(--card, hsl(0 0% 11.0%))}
+html[data-fondo=noche] .historial .hist-principal{background:var(--action,var(--dorado,#178a65))}
+html[data-fondo=noche][data-fondo='blanco']{--paper:hsl(0 0% 11.0%)}
+html[data-fondo=noche][data-fondo='claro']{--paper:hsl(43 20% 14.5%)}
+html[data-fondo=noche]{color-scheme:only dark;--text:#e6eeea;--green:#5cc79c;--dark:#8fdcbc;--sub:#9fb2aa;--line:#253430;--paper:#0d1311;--mint:#16352a}
+html[data-fondo=noche] .fondos button[aria-pressed='true']{background:#1c2925;color:#7fd9b3}
+html[data-fondo=noche] img:not([src$='.svg']){filter:brightness(.92)}

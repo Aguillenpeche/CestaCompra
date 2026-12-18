@@ -13,6 +13,7 @@ import { Scanner } from './Scan.jsx';
 import { Installation } from './Installation.jsx';
 import { Help } from './Help.jsx';
 import { Settings, ShareList, Backups } from './Transfer.jsx';
+import { aplicarFondo } from './fondo.js';
 
 const sections = {
   lista: { text: 'Mi lista', icon: 'list-checks', component: ShoppingList },
@@ -92,9 +93,8 @@ function Header() {
 }
 function App() {
   useLayoutEffect(() => {
-    // Al sustituir el logotipo, la barra del sistema pasa al tono de la lista.
-    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
-    if (paper) document.querySelector('meta[name="theme-color"]').content = paper;
+    // Fondo elegido en Ajustes (o el del iPhone con «Auto»); fija también el color de la barra del sistema.
+    aplicarFondo();
   }, []);
   return (
     <>

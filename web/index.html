@@ -20,7 +20,18 @@
         padding: 0;
       }
       #root > svg { width: min(70vmin, 392px); height: auto; display: block }
+      html[data-fondo=claro], html[data-fondo=claro] body, html[data-fondo=claro] #root:has(> svg) { background-color: #f6f2e8 }
+      html[data-fondo=noche], html[data-fondo=noche] body, html[data-fondo=noche] #root:has(> svg) { color-scheme: only dark; background-color: #0d1311 }
     </style>
+    <script>
+      // El fondo elegido se aplica antes del primer dibujo.
+      try {
+        var f = localStorage.getItem('cesta-fondo');
+        if (f !== 'blanco' && f !== 'claro' && f !== 'noche') f = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
+        document.documentElement.dataset.fondo = f;
+        if (f !== 'blanco') document.querySelector('meta[name=theme-color]').content = f === 'noche' ? '#0d1311' : '#f6f2e8';
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Cesta Ahorro" />
