@@ -62,6 +62,8 @@ test('El primer contenido está en el HTML y se desvanece fuera de React', () =>
   assert.ok(html.indexOf(logo) < html.indexOf('<link rel="stylesheet"'));
   assert.ok(html.indexOf('id="apertura"') < html.indexOf('id="root"'));
   assert.match(html, /apagar-identidad 150ms/);
+  assert.match(html, /opacity 135ms ease-in-out 150ms/);
+  assert.doesNotMatch(html, /html\[data-(?:abriendo|mostrando)\]/);
   assert.match(html, /prefers-reduced-motion/);
   assert.doesNotMatch(html, /class="opening"|iphone\.html/);
   const manifest = JSON.parse(readFileSync('dist/app.webmanifest', 'utf8'));
