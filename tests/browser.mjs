@@ -22,15 +22,15 @@ try {
     images: Array.from(document.querySelectorAll('link[rel="apple-touch-startup-image"]'))
       .filter((link) => matchMedia(link.media).matches)
       .map((link) => new URL(link.href).pathname),
-    backgrounds: [document.documentElement, document.body, document.getElementById('root')].map(
+    backgrounds: [document.documentElement, document.body, document.getElementById('apertura')].map(
       (node) => getComputedStyle(node).backgroundColor,
     ),
   }));
-  assert.deepEqual(startup.images, ['/CestaCompra/arranque-blanco-1179x2556.png']);
-  assert.deepEqual(startup.backgrounds, Array(3).fill('rgb(255, 255, 255)'));
-  assert.ok(await launch.locator('#root > svg').isVisible());
+  assert.deepEqual(startup.images, []);
+  assert.deepEqual(startup.backgrounds, Array(3).fill('rgb(13, 19, 17)'));
+  assert.ok(await launch.locator('#apertura svg').isVisible());
   await launch.close();
-  console.log('El logotipo aparece sobre blanco en modo oscuro antes de cargar React y los estilos.');
+  console.log('El logotipo respeta el modo oscuro antes de cargar React y los estilos.');
 
   const installed = await browser.newPage({
     ...devices['iPad Pro 11'],

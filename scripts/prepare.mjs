@@ -34,7 +34,6 @@ const screens = [
   [768, 1024, 2],
 ];
 const logo = readFileSync('src/logotipo.svg', 'utf8').trim();
-const startupLinks = [];
 const startupFiles = [];
 for (const [width, height, scale] of screens) {
   const size = Math.min(width * 0.7, 392);
@@ -42,7 +41,6 @@ for (const [width, height, scale] of screens) {
   for (const orientation of ['portrait', 'landscape']) {
     const [w, h] = orientation === 'portrait' ? [width, height] : [height, width];
     const file = 'arranque-blanco-' + w * scale + 'x' + h * scale + '.png';
-    const media = `screen and (device-width:${width}px) and (device-height:${height}px) and (-webkit-device-pixel-ratio:${scale}) and (orientation:${orientation})`;
     const mark = logo.replace(
       '<svg ',
       `<svg x="${(w - size) / 2}" y="${(h - logoHeight) / 2}" width="${size}" height="${logoHeight}" `,
@@ -55,14 +53,11 @@ for (const [width, height, scale] of screens) {
     // La URL que guarda iOS se renueva al cambiar el PNG, no al editar la lista.
     const url = file + '?v=' + signature(out, [file]);
     startupFiles.push(url);
-    startupLinks.push(`<link rel="apple-touch-startup-image" media="${media}" href="./${url}" />`);
   }
 }
 writeFileSync(
   out + '/index.html',
-  readFileSync('web/index.html', 'utf8')
-    .replace('<!-- arranque-ios -->', startupLinks.join('\n    '))
-    .replace('<!-- marca -->', logo),
+  readFileSync('web/index.html', 'utf8'),
 );
 
 // React y los módulos de la aplicación van en un único fichero.

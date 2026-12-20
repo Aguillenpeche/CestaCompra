@@ -114,7 +114,7 @@ test(
     assert.equal((await message('status')).ocr, false);
     assert.equal((await message('prepare')).ocr, true);
     const startup = 'arranque-blanco-1179x2556.png';
-    const startupUrl = readFileSync(new URL('index.html', base), 'utf8').match(
+    const startupUrl = readFileSync(new URL('sw.js', base), 'utf8').match(
       /arranque-blanco-1179x2556\.png\?v=[0-9a-f]{16}/,
     )[0];
     const cache = [...storage.values()].find((c) => c.has(root + 'index.html'));

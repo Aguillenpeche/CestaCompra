@@ -11,17 +11,8 @@
     <style>
       :root { color-scheme: only light; background-color: #fff }
       body { margin: 0; background-color: #fff }
-      html:has(#root > svg), body:has(#root > svg), #root:has(> svg) { background-color: #fff }
-      #root:has(> svg) {
-        display: grid;
-        place-items: center;
-        min-height: 100vh;
-        min-height: 100dvh;
-        padding: 0;
-      }
-      #root > svg { width: min(70vmin, 392px); height: auto; display: block }
-      html[data-fondo=claro], html[data-fondo=claro] body, html[data-fondo=claro] #root:has(> svg) { background-color: #f6f2e8 }
-      html[data-fondo=noche], html[data-fondo=noche] body, html[data-fondo=noche] #root:has(> svg) { color-scheme: only dark; background-color: #0d1311 }
+      html[data-fondo=claro], html[data-fondo=claro] body { background-color: #f6f2e8 }
+      html[data-fondo=noche], html[data-fondo=noche] body { color-scheme: only dark; background-color: #0d1311 }
     </style>
     <script>
       // El fondo elegido se aplica antes del primer dibujo.
@@ -43,7 +34,6 @@
     <link rel="icon" type="image/svg+xml" href="./marca.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
     <link rel="manifest" href="./app.webmanifest" />
-    <!-- arranque-ios -->
     <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="style" href="./style.css" />
     <script type="module" src="./gestos.js"></script>
@@ -70,9 +60,127 @@
     </style>
   </head>
   <body>
+    <style>
+/* Apertura común. El símbolo se desvanece en su sitio antes de aparecer en la cabecera. */
+#apertura[hidden], #apertura [hidden] { display:none !important }
+#apertura {
+  --sello-color:#16815f; --sello-oro:#c99a3e;
+  position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
+  background:#fff; color:#172f28; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none; text-align:center;
+}
+#apertura[data-aspecto=claro] { background:#f6f2e8; color:#28241e }
+#apertura[data-aspecto=noche] {
+  --sello-color:#9cdac6; --sello-oro:#e6bd6a;
+  background:#0d1311; color:#e6eee9; color-scheme:dark;
+}
+#apertura .identidad-inicial {
+  height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
+  place-content:center; justify-items:center; gap:18px;
+}
+#apertura svg {
+  display:block; color:var(--sello-color); width:min(30vmin,150px);
+  height:min(30vmin,150px); max-width:none;
+}
+#apertura .nombre-inicial {
+  font:800 min(9vmin,44px)/1.12 var(--fu,Manrope,system-ui,sans-serif);
+  letter-spacing:-.055em; white-space:nowrap; text-transform:none;
+}
+#apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
+#apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
+
+#apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
+html[data-abriendo] :is(.site .brand) { opacity:0 !important; pointer-events:none; animation:none !important }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes apagar-identidad { to { opacity:0 } }
+  #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
+  #apertura.salida { opacity:0; transition:opacity 235ms ease-in-out 50ms; pointer-events:none }
+  html[data-mostrando] :is(.site .brand) { transition:opacity 190ms ease-out }
+}
+</style>
+<div id="apertura" hidden role="status" aria-label="Abriendo">
+  <div class="identidad-inicial">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<path d="M14 30 26 11m24 19L38 11" stroke="#12664c" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M6 27h52l-5 23q-1 6-7 6H18q-6 0-7-6z" fill="#14855e"/>
+<rect x="2" y="22" width="60" height="9" rx="4.5" fill="#0c5644"/>
+<path d="m22 41 7 6 13-13" stroke="#fffacc" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 1q1 8 9 9-8 1-9 10-1-9-9-10 8-1 9-9" fill="#f3a528"/>
+</svg>
+    <div class="nombre-inicial">Cesta <b>Ahorro</b></div>
+    <a hidden href="" class="reintento-inicial">Volver a intentar</a>
+  </div>
+</div>
+<script>
+(() => {
+  const html = document.documentElement;
+  const inicio = document.getElementById('apertura');
+  if (!inicio) return;
+  let tema;
+  try { tema = localStorage.getItem('cesta-fondo'); } catch {}
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const elegido = String(tema || 'auto').toLowerCase();
+  function pintar() {
+    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
+      ? elegido : sistema.matches ? 'noche' : 'blanco';
+    inicio.dataset.aspecto = fondo;
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = fondo === 'noche' ? '#0d1311' : fondo === 'claro' ? '#f6f2e8' : '#ffffff';
+  }
+  pintar();
+  sistema.addEventListener('change', pintar);
+  html.dataset.abriendo = '';
+  inicio.hidden = false;
+  let reloj, comienzo, preparada = false;
+  const reintento = inicio.querySelector('a');
+  const aviso = setTimeout(() => { reintento.hidden = false; }, 10000);
+  const cambios = new MutationObserver(comprobar);
+  cambios.observe(document.body, { childList: true, subtree: true });
+  function terminar() {
+    clearTimeout(reloj);
+    clearTimeout(aviso);
+    cambios.disconnect();
+    sistema.removeEventListener('change', pintar);
+    document.removeEventListener('visibilitychange', terminar);
+    window.removeEventListener('keydown', terminar, true);
+    inicio.remove();
+    html.dataset.mostrando = '';
+    delete html.dataset.abriendo;
+    setTimeout(() => { delete html.dataset.mostrando; }, 250);
+  }
+  function revelar() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();
+    inicio.addEventListener('transitionend', (e) => {
+      if (e.target === inicio && e.propertyName === 'opacity') terminar();
+    });
+    inicio.classList.add('salida');
+    reloj = setTimeout(terminar, 390);
+  }
+  // Esperar al primer contenido de la interfaz, nunca a los datos del usuario.
+  function comprobar() {
+    if (preparada || !document.querySelector('#root header.site')) return;
+    if (comienzo === undefined && !document.hidden) return;
+    preparada = true;
+    cambios.disconnect();
+    clearTimeout(aviso);
+    reintento.hidden = true;
+    if (document.hidden) return terminar();
+    inicio.addEventListener('click', terminar);
+    window.addEventListener('keydown', terminar, true);
+    document.addEventListener('visibilitychange', terminar);
+    reloj = setTimeout(revelar, Math.max(0, 800 - (performance.now() - comienzo)));
+  }
+  requestAnimationFrame(() => {
+    if (!inicio.isConnected) return;
+    comienzo = performance.now();
+    inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+    comprobar();
+  });
+  comprobar();
+})();
+</script>
     <div id="color-estado" aria-hidden="true"></div>
     <div id="root">
-      <!-- marca -->
       <noscript>Activa JavaScript para usar Cesta Ahorro.</noscript>
     </div>
     <link rel="stylesheet" href="./style.css" />

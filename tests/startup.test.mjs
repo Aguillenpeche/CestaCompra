@@ -1,23 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import sharp from 'sharp';
 
 const html = readFileSync('dist/index.html', 'utf8');
-const links = [...html.matchAll(/<link rel="apple-touch-startup-image" media="([^"]+)" href="\.\/([^"]+)"/g)];
+const anteriores = readdirSync('dist').filter((file) => file.startsWith('arranque-blanco-'));
 
-test('iOS recibe un PNG estático por pantalla, escala y orientación, sin ejecutar React', async () => {
-  assert.equal(links.length, 46);
+test('Se conservan los PNG anteriores sin duplicar la marca al abrir la aplicación', async () => {
+  assert.doesNotMatch(html, /apple-touch-startup-image/);
+  assert.equal(anteriores.length, 46);
   const screens = new Set();
-  for (const [, media, url] of links) {
-    assert.match(url, /\.png\?v=[0-9a-f]{16}$/);
-    const [file] = url.split('?');
-    const [, width, height, dpr, orientation] = media.match(
-      /device-width:(\d+)px.*device-height:(\d+)px.*pixel-ratio:(\d+).*orientation:(portrait|landscape)/,
-    );
-    const shape = [width * dpr, height * dpr];
-    if (orientation === 'landscape') shape.reverse();
-    assert.equal(file, 'arranque-blanco-' + shape.join('x') + '.png');
+  for (const file of anteriores) {
+    const [, w, h] = file.match(/^arranque-blanco-(\d+)x(\d+)\.png$/);
+    const shape = [Number(w), Number(h)];
+    assert.ok(anteriores.includes('arranque-blanco-' + h + 'x' + w + '.png'));
     const { data, info } = await sharp('dist/' + file)
       .raw()
       .toBuffer({ resolveWithObject: true });
@@ -46,7 +42,7 @@ test('iOS recibe un PNG estático por pantalla, escala y orientación, sin ejecu
     assert.ok(Math.abs(top + bottom - info.height) <= 6, file);
     screens.add(file);
   }
-  assert.equal(screens.size, links.length);
+  assert.equal(screens.size, anteriores.length);
   assert.ok(screens.has('arranque-blanco-1179x2556.png'));
   assert.ok(screens.has('arranque-blanco-2556x1179.png'));
 });
@@ -57,14 +53,16 @@ test('El fondo blanco y el modo claro se fijan antes de pedir el primer recurso'
   assert.match(initial, /name="theme-color" content="#ffffff"/);
   assert.match(initial, /:root\s*\{[^}]*color-scheme: only light;[^}]*background-color: #fff/);
   assert.match(initial, /body\s*\{[^}]*background-color: #fff/);
-  assert.match(initial, /#root:has\(> svg\)\s*\{[^}]*background-color: #fff/);
+  assert.match(initial, /prefers-color-scheme: dark/);
 });
 
-test('El primer contenido está en el HTML y React puede sustituirlo sin una pantalla intermedia', () => {
-  const logo = readFileSync('src/logotipo.svg', 'utf8').trim();
+test('El primer contenido está en el HTML y se desvanece fuera de React', () => {
+  const logo = readFileSync('web/marca.svg', 'utf8').trim();
   assert.ok(html.includes(logo));
   assert.ok(html.indexOf(logo) < html.indexOf('<link rel="stylesheet"'));
-  assert.match(html, /<div id="root">\s*<svg/);
+  assert.ok(html.indexOf('id="apertura"') < html.indexOf('id="root"'));
+  assert.match(html, /apagar-identidad 150ms/);
+  assert.match(html, /prefers-reduced-motion/);
   assert.doesNotMatch(html, /class="opening"|iphone\.html/);
   const manifest = JSON.parse(readFileSync('dist/app.webmanifest', 'utf8'));
   assert.equal(manifest.background_color, '#ffffff');
